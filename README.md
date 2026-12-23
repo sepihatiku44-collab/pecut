@@ -7,6 +7,9 @@ Permainan lumba kereta 3D tanpa henti untuk telefon (dahulunya Pecut, teks perma
 - Leret kiri dan kanan untuk mengelak, leret ke atas atau tekan butang untuk nitro.
 - Kutip syiling untuk membeli kereta, cat dan naik taraf.
 - Siapkan tiga misi setiap hari, elak kerja jalan dan lepaskan diri daripada polis.
+- Tewaskan bos lori setiap 5 km: elak tong yang dilontar, atau rempuh dengan nitro.
+- Tuntut ganjaran harian yang makin besar sehingga hari ke-7.
+- Pilih grafik Auto, Low, Medium atau High dalam Settings.
 - Boleh dipasang pada telefon dan dimainkan tanpa internet selepas dibuka sekali.
 
 ## Cara jalankan
