@@ -1,4 +1,4 @@
-# Floor It: endless racing
+# Speed: endless racing
 
 Permainan lumba kereta 3D tanpa henti untuk telefon (dahulunya Pecut, teks permainan dalam bahasa Inggeris), dibina dengan [Three.js](https://threejs.org).
 

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Floor It: endless racing</title>
-<meta name="claude:search" content="Floor It is a 3D endless racing game for phones, made with Three.js. Swipe left and right to weave a sports car through highway traffic, collect coins, use nitro to smash through cars, and pick up magnets and shields. Coins buy ten original hypercars, paint and upgrades in the garage. A lane-dodging endless runner with cars.">
+<title>Speed: endless racing</title>
+<meta name="claude:search" content="Speed is a 3D endless racing game for phones, made with Three.js. Swipe left and right to weave a sports car through highway traffic, collect coins, use nitro to smash through cars, and pick up magnets and shields. Coins buy ten original hypercars, paint and upgrades in the garage. A lane-dodging endless runner with cars.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#24103a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Floor It">
+<meta name="apple-mobile-web-app-title" content="Speed">
 <link rel="apple-touch-icon" href="icons/180.png">
 <link rel="icon" href="icons/192.png">
 <style>
@@ -73,7 +73,7 @@ h1{font-size:clamp(50px,16vw,84px)!important}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#menu .tabs button{margin:0;padding:0 10px}
 </style>
 <section id="menu" class="screen">
-  <header><div><h1>Floor It</h1><div class="tabs"><button class="mute">Sound: on</button><button id="misi">Missions 0/3</button><button id="papan" hidden>Scores</button><button id="pasang" hidden>Install</button></div></div><div class="coins"><b><i class="dot"></i><span id="bank">0</span></b><span id="best"></span></div></header>
+  <header><div><h1>Speed</h1><div class="tabs"><button class="mute">Sound: on</button><button id="misi">Missions 0/3</button><button id="papan" hidden>Scores</button><button id="pasang" hidden>Install</button></div></div><div class="coins"><b><i class="dot"></i><span id="bank">0</span></b><span id="best"></span></div></header>
   <div class="dock"><div id="pickcar"><button id="prev" aria-label="Previous car"><i></i></button><div><b id="carName"></b><span id="carNo"></span></div><button id="next" aria-label="Next car"><i></i></button></div><div id="stats"></div>
   <div id="paints" role="group" aria-label="Car colour"></div><div id="ups"></div><div class="row"><button class="go" id="buy" hidden></button><button class="go" id="play" disabled>Loading…</button></div></div>
 </section>
