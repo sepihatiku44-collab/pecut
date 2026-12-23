@@ -35,7 +35,7 @@ Setiap pemain hanya boleh menulis skor sendiri. Skor masih dikira dalam pelayar,
 - `index.html`: skrin, gaya dan menu
 - `src/main.js`: jalan, trafik, polis, kesan, bunyi, peraturan dan kawalan
 - `src/cars.js`: bentuk dan senarai kereta
-- `src/hatch.js`: hatchback Chili
+- `src/hatch.js`, `src/hyper.js`: kereta Chili dan Pulse
 - `src/misi.js`: misi harian
 - `src/papan.js`, `src/config.js`, `firebase-rules.json`: papan skor
 - `sw.js`, `manifest.webmanifest`, `icons/`: pemasangan dan mod tanpa internet
