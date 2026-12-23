@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { V, clamp, lerp, smoothstep, $ } from './util.js';
 import { buildCar, CARS, std } from './cars.js';
+import { buildHatch } from './hatch.js';
 import { semak, kira, teksMisi, HADIAH } from './misi.js';
 import { adaPapan, hantarSkor, senaraiTeratas, bersihNama, idSaya } from './papan.js';
 
@@ -17,7 +18,7 @@ const curveU = { value: new THREE.Vector2(0, -0.0004) };
 const bend = (m) => { const old = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { old?.call(m, s, r); s.uniforms.uCurve = curveU; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec2 uCurve;').replace('#include <project_vertex>', '#include <project_vertex>\n{ float d = max(0., -mvPosition.z - 14.); mvPosition.xy += uCurve * d * d; gl_Position = projectionMatrix * mvPosition; }'); }; const key = m.customProgramCacheKey(); m.customProgramCacheKey = () => 'bend' + key; return m; };
 
 const rig = new THREE.Group(), garageCars = []; scene.add(rig); let cur = null, viewing = 0;
-function seat(i) { const n = (garageCars[i] ??= buildCar(CARS[i])); if (n !== cur) { if (cur) rig.remove(cur.car); cur = n; rig.add(cur.car); } setPipes(); paintCar(); }
+function seat(i) { const n = (garageCars[i] ??= (CARS[i].hatch ? buildHatch : buildCar)(CARS[i])); if (n !== cur) { if (cur) rig.remove(cur.car); cur = n; rig.add(cur.car); } setPipes(); paintCar(); }
 
 // ================================================================= tekstur dan bantuan geometri
 const canvasTex = (w, h, draw, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
