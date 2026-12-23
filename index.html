@@ -5,8 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Pecut: lumba tanpa henti</title>
 <meta name="claude:search" content="Pecut is a 3D endless racing game in Malay for phones, made with Three.js. Swipe left and right to weave a sports car through highway traffic, collect coins, use nitro to smash through cars, and pick up magnets and shields. Coins buy ten original hypercars, paint and upgrades in the garage. A lane-dodging endless runner with cars.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600&family=Saira+Extra+Condensed:ital,wght@1,800&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#24103a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pecut">
+<link rel="apple-touch-icon" href="icons/180.png">
+<link rel="icon" href="icons/192.png">
 <style>
+@font-face{font-family:"Saira Condensed";font-weight:600;font-display:swap;src:url(vendor/saira-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Saira Extra Condensed";font-weight:800;font-display:swap;src:url(vendor/saira-extra-condensed-latin-800-normal.woff2) format("woff2")}
 :root{--ink:#24103a;--sun:#ffd23a;--hot:#ff4f6d;--air:#38d6e8}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);overscroll-behavior:none}
@@ -18,19 +26,20 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
 .screen{position:fixed;inset:0;display:flex;flex-direction:column;pointer-events:none}.screen>*{pointer-events:auto}
 #rush{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse 75% 60% at 50% 56%,transparent 45%,#0a1240a8 100%)}#fade{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
+#siren{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;background:linear-gradient(90deg,#ff203699,transparent 16%,transparent 84%,#2f6bff99)}#siren.on{opacity:1;animation:siren 1.1s infinite alternate ease-in-out}@keyframes siren{from{opacity:.35}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div id="rush"></div><div id="fade"></div>
+<div id="rush"></div><div id="fade"></div><div id="siren"></div>
 <style>
 #hud{padding:12px 14px calc(14px + env(safe-area-inset-bottom))}#hud>*{pointer-events:none}
 .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:10px}
 #pause{width:48px;height:48px;background:#24103a99;border-radius:8px;pointer-events:auto!important;display:grid;place-items:center}
 #pause i{width:16px;height:18px;border:solid #fff;border-width:0 5px}
-.score{text-align:center;text-shadow:0 2px 0 #24103a88}.score b{display:block;font-size:52px;line-height:.9}
-.coins{text-align:right;font-size:26px;text-shadow:0 2px 0 #24103a88}.dot{display:inline-block;width:.75em;height:.75em;border-radius:50%;background:var(--sun);box-shadow:inset -2px -2px 0 #c9820f;margin-right:.25em}
-#toast{align-self:center;margin-top:9vh;text-align:center;font-size:40px;line-height:1;opacity:0;text-shadow:0 3px 0 #24103a99}#toast.on{animation:pop 1.1s}
+.score{text-align:center;text-shadow:0 2px 0 #24103a,0 0 8px #24103a}.score b{display:block;font-size:52px;line-height:.9}
+.coins{text-align:right;font-size:26px;text-shadow:0 2px 0 #24103a,0 0 8px #24103a}.dot{display:inline-block;width:.75em;height:.75em;border-radius:50%;background:var(--sun);box-shadow:inset -2px -2px 0 #c9820f;margin-right:.25em}
+#toast{align-self:center;margin-top:9vh;text-align:center;font-size:40px;line-height:1;opacity:0;text-shadow:0 3px 0 #24103a,0 0 12px #24103a}#toast.on{animation:pop 1.1s}
 @keyframes pop{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1.08)}75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px)}}
 #power{display:flex;gap:8px;justify-content:center;margin-top:6px;min-height:30px;font-size:16px}#power span{background:#24103a99;border-radius:6px;padding:3px 10px}
 .bottom{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between}
@@ -61,9 +70,10 @@ h1{font-size:clamp(50px,16vw,84px)!important}
 #pickcar{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;text-align:center;text-shadow:0 2px 0 #24103a,0 0 10px #24103a}#pickcar b{display:block;font-size:46px;line-height:.9}#pickcar button{height:56px;background:#24103acc;border-radius:8px;display:grid;place-items:center}#pickcar button i{width:15px;height:15px;border:solid #fff;border-width:4px 4px 0 0;transform:translateX(-3px) rotate(45deg)}#pickcar #prev i{transform:translateX(3px) rotate(-135deg)}
 #stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:15px;text-shadow:0 1px 3px #24103a}#stats i{display:block;height:7px;margin-top:3px;background:linear-gradient(90deg,var(--air) var(--w),#24103acc 0)}
 #menu .go{min-height:62px;font-size:30px;background:var(--sun);color:var(--ink);white-space:nowrap}#menu #buy{background:#fff;font-size:26px;padding:0 6px}#buy:disabled{opacity:.6}#ups button{min-height:66px!important;padding:6px!important}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#menu .tabs button{margin:0;padding:0 10px}
 </style>
 <section id="menu" class="screen">
-  <header><div><h1>Pecut</h1><button class="mute">Bunyi: hidup</button></div><div class="coins"><b><i class="dot"></i><span id="bank">0</span></b><span id="best"></span></div></header>
+  <header><div><h1>Pecut</h1><div class="tabs"><button class="mute">Bunyi: hidup</button><button id="misi">Misi 0/3</button><button id="papan" hidden>Skor</button><button id="pasang" hidden>Pasang</button></div></div><div class="coins"><b><i class="dot"></i><span id="bank">0</span></b><span id="best"></span></div></header>
   <div class="dock"><div id="pickcar"><button id="prev" aria-label="Kereta sebelumnya"><i></i></button><div><b id="carName"></b><span id="carNo"></span></div><button id="next" aria-label="Kereta seterusnya"><i></i></button></div><div id="stats"></div>
   <div id="paints" role="group" aria-label="Warna kereta"></div><div id="ups"></div><div class="row"><button class="go" id="buy" hidden></button><button class="go" id="play" disabled>Memuatkan…</button></div></div>
 </section>
@@ -71,11 +81,17 @@ h1{font-size:clamp(50px,16vw,84px)!important}
 .card{align-items:center;justify-content:center;background:#24103ab8;padding:22px}.card>div{width:min(380px,100%);display:grid;gap:14px;text-align:center}
 .card h2{margin:0;font-size:58px;line-height:.9}.card dl{margin:0;display:grid;gap:2px}.card dl div{display:flex;justify-content:space-between;font-size:21px;padding:7px 2px;border-bottom:1px solid #fff3}.card dd{margin:0}
 #total{font-size:76px;line-height:.85;color:var(--sun)}
+#revive{background:var(--air);min-height:58px;font-size:32px}
+#pB{max-height:58vh;overflow-y:auto;touch-action:pan-y;text-align:left;font-size:19px}#pB p{margin:8px 0}
+.misi{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:10px 0;border-bottom:1px solid #fff3;font-size:22px}.misi .bar{grid-column:1/-1;height:7px;background:linear-gradient(90deg,var(--air) var(--w),#fff3 0)}.misi small{font-size:15px}.misi.siap b{color:var(--air)}
+#pB ol{margin:0;padding:0;list-style:none;counter-reset:n}#pB li{counter-increment:n;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 4px;border-bottom:1px solid #fff3;font-size:21px}#pB li span::before{content:counter(n) ". "}#pB li small{margin-left:8px;font-size:15px;opacity:.8}#pB .saya{color:var(--sun)}
+#borang{margin-top:12px;font-size:16px}#borang .row{margin-top:6px}#nama{flex:2;font:inherit;font-size:20px;min-height:48px;border:0;border-radius:8px;padding:0 12px;color:var(--ink);background:#fff;-webkit-user-select:text;user-select:text}
 </style>
-<section id="over" class="screen card" hidden><div><h2 id="overT">Terbabas!</h2><div><span>Skor</span><div id="total" class="big"></div></div><dl id="sum"></dl><button class="go" id="again">Main lagi</button><div class="row"><button id="home">Garaj</button></div></div></section>
+<section id="panel" class="screen card" hidden><div><h2 id="pT"></h2><div id="pB" class="scroll"></div><button class="go" id="tutup">Tutup</button></div></section>
+<section id="over" class="screen card" hidden><div><h2 id="overT">Terbabas!</h2><div><span>Skor</span><div id="total" class="big"></div></div><dl id="sum"></dl><button class="go" id="revive" hidden></button><button class="go" id="again">Main lagi</button><div class="row"><button id="home">Garaj</button><button id="papan2" hidden>Papan skor</button></div></div></section>
 <section id="paused" class="screen card" hidden><div><h2>Jeda</h2><button class="go" id="resume">Sambung</button><div class="row"><button class="mute">Bunyi: hidup</button><button id="quit">Garaj</button></div></div></section>
 <script>addEventListener('error',()=>{if(!window.ready)document.getElementById('play').textContent='Gagal dimuatkan. Muat semula.'},true)</script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/utils/BufferGeometryUtils.js":"./vendor/BufferGeometryUtils.js"}}</script>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

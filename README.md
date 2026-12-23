@@ -2,11 +2,16 @@
 
 Permainan lumba kereta 3D tanpa henti dalam Bahasa Melayu untuk telefon, dibina dengan [Three.js](https://threejs.org).
 
-Leret kiri dan kanan untuk mengelak trafik, kutip syiling, guna nitro untuk merempuh kereta, dan ambil magnet serta perisai. Syiling boleh membeli kereta, cat dan naik taraf di garaj.
+**Main sekarang: <https://sepihatiku44-collab.github.io/pecut/>**
+
+- Leret kiri dan kanan untuk mengelak, leret ke atas atau tekan butang untuk nitro.
+- Kutip syiling untuk membeli kereta, cat dan naik taraf.
+- Siapkan tiga misi setiap hari, elak kerja jalan dan lepaskan diri daripada polis.
+- Boleh dipasang pada telefon dan dimainkan tanpa internet selepas dibuka sekali.
 
 ## Cara jalankan
 
-Permainan perlu dibuka melalui pelayan web, bukan dengan klik dua kali pada `index.html`, dan perlukan internet untuk memuatkan Three.js dan fon.
+Buka melalui pelayan web, bukan dengan klik dua kali pada `index.html`:
 
 ```sh
 python3 -m http.server 8000
@@ -14,9 +19,23 @@ python3 -m http.server 8000
 
 Kemudian buka <http://localhost:8000>. Tiada langkah pemasangan atau binaan.
 
+## Papan skor
+
+Papan skor dimatikan sehingga `src/config.js` diisi. Untuk menghidupkannya:
+
+1. Buat projek baharu di [Firebase Console](https://console.firebase.google.com). Jangan kongsi dengan projek lain, kerana peraturan di bawah menggantikan peraturan pangkalan data projek itu.
+2. **Authentication > Sign-in method**: hidupkan **Anonymous**.
+3. **Realtime Database**: cipta pangkalan data, kemudian tampal isi `firebase-rules.json` dalam tab **Rules** dan terbitkan.
+4. **Project settings**: daftar aplikasi web, kemudian salin `databaseURL` dan `apiKey` ke dalam `src/config.js`.
+
+Setiap pemain hanya boleh menulis skor sendiri. Skor masih dikira dalam pelayar, jadi pemain yang mahir boleh menghantar skor palsu; padam rekod sebegitu melalui Firebase Console.
+
 ## Struktur
 
 - `index.html`: skrin, gaya dan menu
-- `src/main.js`: jalan, trafik, kesan, bunyi, peraturan dan kawalan
+- `src/main.js`: jalan, trafik, polis, kesan, bunyi, peraturan dan kawalan
 - `src/cars.js`: bentuk dan senarai kereta
-- `src/util.js`: fungsi bantuan
+- `src/misi.js`: misi harian
+- `src/papan.js`, `src/config.js`, `firebase-rules.json`: papan skor
+- `sw.js`, `manifest.webmanifest`, `icons/`: pemasangan dan mod tanpa internet
+- `vendor/`: Three.js (MIT) dan fon Saira (OFL)
