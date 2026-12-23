@@ -1,6 +1,6 @@
-# Pecut: lumba tanpa henti
+# Floor It: endless racing
 
-Permainan lumba kereta 3D tanpa henti dalam Bahasa Melayu untuk telefon, dibina dengan [Three.js](https://threejs.org).
+Permainan lumba kereta 3D tanpa henti untuk telefon (dahulunya Pecut, teks permainan dalam bahasa Inggeris), dibina dengan [Three.js](https://threejs.org).
 
 **Main sekarang: <https://sepihatiku44-collab.github.io/pecut/>**
 

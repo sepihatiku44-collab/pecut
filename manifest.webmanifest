@@ -1,8 +1,8 @@
 {
-  "name": "Pecut: lumba tanpa henti",
-  "short_name": "Pecut",
-  "description": "Permainan lumba kereta 3D tanpa henti dalam Bahasa Melayu.",
-  "lang": "ms",
+  "name": "Floor It: endless racing",
+  "short_name": "Floor It",
+  "description": "A 3D endless car racing game.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

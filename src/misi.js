@@ -1,12 +1,12 @@
 // Misi harian: tiga misi (mudah, sederhana, sukar) yang sama untuk semua pemain pada hari yang sama.
 const JENIS = {
-  near: { teks: (n) => `Nyaris ${n} kali`, had: [12, 25, 45] },
-  smash: { teks: (n) => `Rempuh ${n} kenderaan`, had: [5, 12, 22] },
-  coin: { teks: (n) => `Kutip ${n} syiling`, had: [150, 350, 700] },
-  dist: { teks: (n) => `Pandu ${n / 1000} km`, had: [4000, 9000, 16000] },
-  nitro: { teks: (n) => `Guna nitro ${n} kali`, had: [3, 7, 12] },
-  gift: { teks: (n) => `Ambil ${n} kuasa`, had: [3, 6, 10] },
-  cop: { teks: (n) => `Lepas daripada polis ${n} kali`, had: [1, 2, 4] },
+  near: { teks: (n) => `Get ${n} near misses`, had: [12, 25, 45] },
+  smash: { teks: (n) => `Smash ${n} vehicles`, had: [5, 12, 22] },
+  coin: { teks: (n) => `Collect ${n} coins`, had: [150, 350, 700] },
+  dist: { teks: (n) => `Drive ${n / 1000} km`, had: [4000, 9000, 16000] },
+  nitro: { teks: (n) => `Use nitro ${n} times`, had: [3, 7, 12] },
+  gift: { teks: (n) => `Grab ${n} power-ups`, had: [3, 6, 10] },
+  cop: { teks: (n) => `Escape the police ${n === 1 ? 'once' : n + ' times'}`, had: [1, 2, 4] },
 };
 export const HADIAH = [100, 200, 400];
 

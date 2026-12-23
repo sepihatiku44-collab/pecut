@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Pecut: lumba tanpa henti</title>
-<meta name="claude:search" content="Pecut is a 3D endless racing game in Malay for phones, made with Three.js. Swipe left and right to weave a sports car through highway traffic, collect coins, use nitro to smash through cars, and pick up magnets and shields. Coins buy ten original hypercars, paint and upgrades in the garage. A lane-dodging endless runner with cars.">
+<title>Floor It: endless racing</title>
+<meta name="claude:search" content="Floor It is a 3D endless racing game for phones, made with Three.js. Swipe left and right to weave a sports car through highway traffic, collect coins, use nitro to smash through cars, and pick up magnets and shields. Coins buy ten original hypercars, paint and upgrades in the garage. A lane-dodging endless runner with cars.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#24103a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Pecut">
+<meta name="apple-mobile-web-app-title" content="Floor It">
 <link rel="apple-touch-icon" href="icons/180.png">
 <link rel="icon" href="icons/192.png">
 <style>
@@ -49,9 +49,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @keyframes beat{to{transform:scale(1.07)}}
 </style>
 <section id="hud" class="screen" hidden>
-  <div class="top"><button id="pause" aria-label="Jeda"><i></i></button><div class="score"><b id="score">0</b><span id="dist">0 m</span></div><div class="coins"><b><i class="dot"></i><span id="coins">0</span></b></div></div>
+  <div class="top"><button id="pause" aria-label="Pause"><i></i></button><div class="score"><b id="score">0</b><span id="dist">0 m</span></div><div class="coins"><b><i class="dot"></i><span id="coins">0</span></b></div></div>
   <div id="power"></div><div id="toast" class="big" role="status"></div>
-  <div class="bottom"><div class="speed"><b id="kmh">0</b>km/j</div><button id="nitro" style="--n:0"><span class="big">NITRO</span></button></div>
+  <div class="bottom"><div class="speed"><b id="kmh">0</b>km/h</div><button id="nitro" style="--n:0"><span class="big">NITRO</span></button></div>
 </section>
 <style>
 #menu{padding:18px 18px calc(18px + env(safe-area-inset-bottom));align-items:center}
@@ -73,9 +73,9 @@ h1{font-size:clamp(50px,16vw,84px)!important}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#menu .tabs button{margin:0;padding:0 10px}
 </style>
 <section id="menu" class="screen">
-  <header><div><h1>Pecut</h1><div class="tabs"><button class="mute">Bunyi: hidup</button><button id="misi">Misi 0/3</button><button id="papan" hidden>Skor</button><button id="pasang" hidden>Pasang</button></div></div><div class="coins"><b><i class="dot"></i><span id="bank">0</span></b><span id="best"></span></div></header>
-  <div class="dock"><div id="pickcar"><button id="prev" aria-label="Kereta sebelumnya"><i></i></button><div><b id="carName"></b><span id="carNo"></span></div><button id="next" aria-label="Kereta seterusnya"><i></i></button></div><div id="stats"></div>
-  <div id="paints" role="group" aria-label="Warna kereta"></div><div id="ups"></div><div class="row"><button class="go" id="buy" hidden></button><button class="go" id="play" disabled>Memuatkan…</button></div></div>
+  <header><div><h1>Floor It</h1><div class="tabs"><button class="mute">Sound: on</button><button id="misi">Missions 0/3</button><button id="papan" hidden>Scores</button><button id="pasang" hidden>Install</button></div></div><div class="coins"><b><i class="dot"></i><span id="bank">0</span></b><span id="best"></span></div></header>
+  <div class="dock"><div id="pickcar"><button id="prev" aria-label="Previous car"><i></i></button><div><b id="carName"></b><span id="carNo"></span></div><button id="next" aria-label="Next car"><i></i></button></div><div id="stats"></div>
+  <div id="paints" role="group" aria-label="Car colour"></div><div id="ups"></div><div class="row"><button class="go" id="buy" hidden></button><button class="go" id="play" disabled>Loading…</button></div></div>
 </section>
 <style>
 .card{align-items:center;justify-content:center;background:#24103ab8;padding:22px}.card>div{width:min(380px,100%);display:grid;gap:14px;text-align:center}
@@ -87,10 +87,10 @@ h1{font-size:clamp(50px,16vw,84px)!important}
 #pB ol{margin:0;padding:0;list-style:none;counter-reset:n}#pB li{counter-increment:n;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 4px;border-bottom:1px solid #fff3;font-size:21px}#pB li span::before{content:counter(n) ". "}#pB li small{margin-left:8px;font-size:15px;opacity:.8}#pB .saya{color:var(--sun)}
 #borang{margin-top:12px;font-size:16px}#borang .row{margin-top:6px}#nama{flex:2;font:inherit;font-size:20px;min-height:48px;border:0;border-radius:8px;padding:0 12px;color:var(--ink);background:#fff;-webkit-user-select:text;user-select:text}
 </style>
-<section id="panel" class="screen card" hidden><div><h2 id="pT"></h2><div id="pB" class="scroll"></div><button class="go" id="tutup">Tutup</button></div></section>
-<section id="over" class="screen card" hidden><div><h2 id="overT">Terbabas!</h2><div><span>Skor</span><div id="total" class="big"></div></div><dl id="sum"></dl><button class="go" id="revive" hidden></button><button class="go" id="again">Main lagi</button><div class="row"><button id="home">Garaj</button><button id="papan2" hidden>Papan skor</button></div></div></section>
-<section id="paused" class="screen card" hidden><div><h2>Jeda</h2><button class="go" id="resume">Sambung</button><div class="row"><button class="mute">Bunyi: hidup</button><button id="quit">Garaj</button></div></div></section>
-<script>addEventListener('error',()=>{if(!window.ready)document.getElementById('play').textContent='Gagal dimuatkan. Muat semula.'},true)</script>
+<section id="panel" class="screen card" hidden><div><h2 id="pT"></h2><div id="pB" class="scroll"></div><button class="go" id="tutup">Close</button></div></section>
+<section id="over" class="screen card" hidden><div><h2 id="overT">Crashed!</h2><div><span>Score</span><div id="total" class="big"></div></div><dl id="sum"></dl><button class="go" id="revive" hidden></button><button class="go" id="again">Play again</button><div class="row"><button id="home">Garage</button><button id="papan2" hidden>Leaderboard</button></div></div></section>
+<section id="paused" class="screen card" hidden><div><h2>Paused</h2><button class="go" id="resume">Resume</button><div class="row"><button class="mute">Sound: on</button><button id="quit">Garage</button></div></div></section>
+<script>addEventListener('error',()=>{if(!window.ready)document.getElementById('play').textContent='Failed to load. Refresh the page.'},true)</script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/utils/BufferGeometryUtils.js":"./vendor/BufferGeometryUtils.js"}}</script>
 <script type="module" src="src/main.js"></script>
 </body>

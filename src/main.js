@@ -46,12 +46,12 @@ function palm(b, x, z, h) {
 
 // ================================================================= langit, jalan, tanah
 const THEMES = [
-  { name: 'Bandar Senja', set: 'city', top: '#4a2c86', hor: '#ff9a6b', left: '#6b4a63', right: '#6b4a63', sun: '#ffb27a', sunI: 2.6, hemi: '#c9a0ff', hemiI: 1.5, env: 0.9, lamp: 0.6 },
-  { name: 'Kampung Sawah', set: 'village', top: '#2f88d4', hor: '#f6d58c', left: '#8fbf3f', right: '#8fbf3f', sun: '#ffe9b0', sunI: 3, hemi: '#e9f5ff', hemiI: 1.7, env: 1.05, lamp: 0 },
-  { name: 'Pantai Timur', set: 'coast', top: '#1f86d8', hor: '#c4eef2', left: '#17a0bb', right: '#efd59d', sun: '#fff2d4', sunI: 3.2, hemi: '#d6f3ff', hemiI: 1.9, env: 1.1, lamp: 0 },
-  { name: 'Hujan Lebat', set: 'village', top: '#3d4a5c', hor: '#8b9aa8', left: '#5c7d3c', right: '#5c7d3c', sun: '#8796a6', sunI: 0.9, hemi: '#b4c4d6', hemiI: 1.5, env: 0.6, lamp: 0.3, rain: 1 },
-  { name: 'Kota Neon', set: 'city', top: '#070922', hor: '#4a2275', left: '#17142f', right: '#17142f', sun: '#8a8cff', sunI: 0.7, hemi: '#6a5cff', hemiI: 1.1, env: 0.45, lamp: 1 },
-  { name: 'Banjaran Hijau', set: 'hills', top: '#3c96d6', hor: '#e6f3cf', left: '#6fae49', right: '#7dba50', sun: '#fff3cf', sunI: 3, hemi: '#e2f5ff', hemiI: 1.7, env: 1.05, lamp: 0 },
+  { name: 'Sunset City', set: 'city', top: '#4a2c86', hor: '#ff9a6b', left: '#6b4a63', right: '#6b4a63', sun: '#ffb27a', sunI: 2.6, hemi: '#c9a0ff', hemiI: 1.5, env: 0.9, lamp: 0.6 },
+  { name: 'Paddy Village', set: 'village', top: '#2f88d4', hor: '#f6d58c', left: '#8fbf3f', right: '#8fbf3f', sun: '#ffe9b0', sunI: 3, hemi: '#e9f5ff', hemiI: 1.7, env: 1.05, lamp: 0 },
+  { name: 'East Coast', set: 'coast', top: '#1f86d8', hor: '#c4eef2', left: '#17a0bb', right: '#efd59d', sun: '#fff2d4', sunI: 3.2, hemi: '#d6f3ff', hemiI: 1.9, env: 1.1, lamp: 0 },
+  { name: 'Heavy Rain', set: 'village', top: '#3d4a5c', hor: '#8b9aa8', left: '#5c7d3c', right: '#5c7d3c', sun: '#8796a6', sunI: 0.9, hemi: '#b4c4d6', hemiI: 1.5, env: 0.6, lamp: 0.3, rain: 1 },
+  { name: 'Neon City', set: 'city', top: '#070922', hor: '#4a2275', left: '#17142f', right: '#17142f', sun: '#8a8cff', sunI: 0.7, hemi: '#6a5cff', hemiI: 1.1, env: 0.45, lamp: 1 },
+  { name: 'Green Highlands', set: 'hills', top: '#3c96d6', hor: '#e6f3cf', left: '#6fae49', right: '#7dba50', sun: '#fff3cf', sunI: 3, hemi: '#e2f5ff', hemiI: 1.7, env: 1.05, lamp: 0 },
 ];
 const now = {}; for (const k of ['top', 'hor', 'left', 'right', 'sun', 'hemi']) now[k] = new THREE.Color(THEMES[0][k]); for (const t of THEMES) t.rain ??= 0; for (const k of ['sunI', 'hemiI', 'env', 'lamp', 'rain']) now[k] = THEMES[0][k];
 const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 24, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { a: { value: now.top }, b: { value: now.hor }, s: { value: now.sun }, k: { value: 1 } }, vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `uniform vec3 a,b,s;uniform float k;varying vec3 p;void main(){vec3 d=normalize(p);float y=max(0.,d.y);vec3 c=mix(b,a,smoothstep(.0,.5,y));float q=dot(d,normalize(vec3(-.12,.17,-1.)));c+=s*(smoothstep(.9984,.9988,q)*.9+pow(max(q,0.),60.)*.35)*k;c+=(1.-k)*step(.9985,fract(sin(dot(floor(d.xy*170.),vec2(12.9,78.2)))*43758.5))*smoothstep(.1,.4,y);gl_FragColor=vec4(c,1.);
@@ -147,7 +147,7 @@ const pool = Array.from({ length: 46 }, () => { const m = new THREE.Mesh(FLEET.s
 const toll = new THREE.Group(); {
   const b = brush(); for (const x of [-6.9, -3.2, 0, 3.2, 6.9]) { b.box(0.5, 0.5, 9, x, 0.2, 0, '#e8b72c'); b.box(0.5, 2.1, 2.4, x, 1.5, -0.6, '#2f6f9f'); b.box(0.52, 0.8, 1.7, x, 1.9, -0.6, '#bfe6f2'); b.box(0.34, 5.6, 0.34, x, 2.9, -2.4, '#d5d8e0'); b.box(0.09, 2.8, 0.09, x + 0.2, 2.4, 1.4, x ? '#e0222c' : '#ffffff'); }
   b.box(18, 0.5, 8, 0, 5.8, -1, '#f1ede4'); b.box(18.3, 0.35, 8.3, 0, 6.15, -1, '#c2452f'); for (const x of [-4.8, -1.6, 1.6, 4.8]) { b.box(1.1, 0.7, 0.12, x, 5.4, 3.1, '#1d2430'); b.box(0.5, 0.34, 0.06, x, 5.4, 3.2, '#3ddc6a'); }
-  const m = new THREE.Mesh(b.done(), carMat), t = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.7), bend(new THREE.MeshBasicMaterial({ map: canvasTex(512, 97, (x) => { x.fillStyle = '#0f6a3a'; x.fillRect(0, 0, 512, 97); x.strokeStyle = '#fff'; x.lineWidth = 5; x.strokeRect(6, 6, 500, 85); x.fillStyle = '#fff'; x.font = '700 60px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('PLAZA TOL', 256, 51); }) })));
+  const m = new THREE.Mesh(b.done(), carMat), t = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.7), bend(new THREE.MeshBasicMaterial({ map: canvasTex(512, 97, (x) => { x.fillStyle = '#0f6a3a'; x.fillRect(0, 0, 512, 97); x.strokeStyle = '#fff'; x.lineWidth = 5; x.strokeRect(6, 6, 500, 85); x.fillStyle = '#fff'; x.font = '700 60px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('TOLL PLAZA', 256, 51); }) })));
   t.position.set(0, 7.3, 3.2); toll.add(m, t); toll.traverse((o) => (o.frustumCulled = false)); toll.visible = false; scene.add(toll);
 }
 // ---- kereta polis
@@ -159,7 +159,7 @@ copBlob.position.y = 0.03; copBlob.scale.set(2.7, 1, 5.4); cop.add(copCar, copBl
 const COINS = 90, coinGeo = (() => { const g = new THREE.CylinderGeometry(0.46, 0.46, 0.13, 18), h = new THREE.CylinderGeometry(0.3, 0.3, 0.17, 5); g.rotateX(Math.PI / 2); h.rotateX(Math.PI / 2); return mergeGeometries([g, h]); })();
 const coinMesh = new THREE.InstancedMesh(coinGeo, bend(std({ color: '#ffc21f', metalness: 0.75, roughness: 0.25, emissive: '#a85a00', emissiveIntensity: 0.55 })), COINS); coinMesh.frustumCulled = false; scene.add(coinMesh);
 const coins = Array.from({ length: COINS }, () => ({ on: false, x: 0, y: 0, z: 0 }));
-const POWER = { magnet: { name: 'Magnet', col: '#ff4f6d' }, shield: { name: 'Perisai', col: '#38d6e8' }, dbl: { name: 'Syiling 2x', col: '#ffd23a' }, slow: { name: 'Gerak perlahan', col: '#a77bff' } };
+const POWER = { magnet: { name: 'Magnet', col: '#ff4f6d' }, shield: { name: 'Shield', col: '#38d6e8' }, dbl: { name: 'Coins 2x', col: '#ffd23a' }, slow: { name: 'Slow motion', col: '#a77bff' } };
 const gifts = Object.entries(POWER).map(([k, p]) => { const g = new THREE.Group(), glow = new THREE.Mesh(new THREE.SphereGeometry(0.95, 16, 12), bend(new THREE.MeshBasicMaterial({ color: p.col, transparent: true, opacity: 0.32, depthWrite: false }))), b = brush();
   if (k === 'magnet') { const t = new THREE.TorusGeometry(0.38, 0.15, 8, 14, Math.PI); b.put(t, '#ff2f4f'); for (const s of [-1, 1]) { b.box(0.3, 0.32, 0.3, s * 0.38, -0.16, 0, '#ff2f4f'); b.box(0.3, 0.18, 0.3, s * 0.38, -0.4, 0, '#ffffff'); } } else if (k === 'dbl') { for (const [x, y, z, c] of [[-0.17, 0.12, -0.12, '#ffb800'], [0.17, -0.1, 0.12, '#ffe066']]) { const o = new THREE.CylinderGeometry(0.42, 0.42, 0.13, 18), q = new THREE.CylinderGeometry(0.25, 0.25, 0.17, 5); for (const g of [o, q]) { g.rotateX(Math.PI / 2); g.translate(x, y, z); } b.put(o, c); b.put(q, '#c9820f'); }
   } else if (k === 'slow') { for (const s of [-1, 1]) { const c = new THREE.ConeGeometry(0.34, 0.5, 12); if (s > 0) c.rotateX(Math.PI); c.translate(0, s * 0.24, 0); b.put(c, s > 0 ? '#e9dcff' : '#ffd98a'); const p = new THREE.CylinderGeometry(0.42, 0.42, 0.1, 14); p.translate(0, s * 0.53, 0); b.put(p, '#7a4be0'); }
@@ -212,28 +212,28 @@ const burst = (x, y, z, n, col, pow) => { const c = new THREE.Color(col); for (l
 }
 
 // ================================================================= simpanan dan garaj
-const PAINT = [['Asal', '', 0], ['Merah', '#b30613', 150], ['Biru', '#0b3fae', 200], ['Hijau', '#0c6a3c', 250], ['Perak', '#a9afb5', 300], ['Ungu', '#5a1a9c', 400]];
-const UPS = { nitro: ['Nitro', 'saat lebih lama'], magnet: ['Magnet', 'saat lebih lama'], bonus: ['Skor', 'gandaan'] }, cost = (l) => 100 * (l + 1) * (l + 1), MAX = 5;
+const PAINT = [['Stock', '', 0], ['Red', '#b30613', 150], ['Blue', '#0b3fae', 200], ['Green', '#0c6a3c', 250], ['Silver', '#a9afb5', 300], ['Purple', '#5a1a9c', 400]];
+const UPS = { nitro: ['Nitro', 'lasts longer'], magnet: ['Magnet', 'lasts longer'], bonus: ['Score', 'multiplier'] }, cost = (l) => 100 * (l + 1) * (l + 1), MAX = 5;
 const KEY = 'pecut-v1'; let save = { coins: 0, best: 0, paint: 0, own: [0], car: 0, cars: [0], up: { nitro: 0, magnet: 0, bonus: 0 }, mute: false };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) save = { ...save, ...s, up: { ...save.up, ...s.up } }; } catch { /* storan tidak tersedia */ }
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* main tanpa simpanan */ } };
 semak(save);
-const catat = (k, n = 1) => { const h = kira(save, k, n); if (h) { save.coins += h; store(); later(() => { toast('Misi siap!', '+' + h); sound.buy(); }); } };
+const catat = (k, n = 1) => { const h = kira(save, k, n); if (h) { save.coins += h; store(); later(() => { toast('Mission done!', '+' + h); sound.buy(); }); } };
 let laterT = 0; const later = (f) => { clearTimeout(laterT); laterT = setTimeout(f, 900); };
-const num = (n) => Math.floor(n).toLocaleString('ms-MY');
+const num = (n) => Math.floor(n).toLocaleString('en-MY');
 const tintOf = () => PAINT[save.paint][1] || CARS[viewing].col;
 function paintCar() { cur.paint.color.set(tintOf()); cur.shell.color.set(tintOf()); }
 function garage() {
   seat(viewing); const D = CARS[viewing], mine = save.cars.includes(viewing), bar = (n, v) => `<div><span>${n}</span><i style="--w:${Math.round(v * 100)}%"></i></div>`;
-  $('carName').textContent = D.name; $('carNo').textContent = `${viewing + 1} / ${CARS.length}`; $('stats').innerHTML = bar('Laju', 0.35 + (D.speed - 1) * 2.5) + bar('Kawalan', 0.35 + (D.grip - 1) * 1.6) + bar('Nitro', 0.35 + (D.nos - 1) * 1.05);
-  $('play').textContent = mine ? 'Pecut!' : 'Pandu uji'; $('buy').hidden = mine; $('buy').disabled = save.coins < D.cost; $('buy').innerHTML = `Beli <i class="dot"></i>${num(D.cost)}`;
-  $('bank').textContent = num(save.coins); $('best').textContent = save.best ? `Terbaik ${num(save.best)}` : '';
+  $('carName').textContent = D.name; $('carNo').textContent = `${viewing + 1} / ${CARS.length}`; $('stats').innerHTML = bar('Speed', 0.35 + (D.speed - 1) * 2.5) + bar('Handling', 0.35 + (D.grip - 1) * 1.6) + bar('Nitro', 0.35 + (D.nos - 1) * 1.05);
+  $('play').textContent = mine ? 'Floor it!' : 'Test drive'; $('buy').hidden = mine; $('buy').disabled = save.coins < D.cost; $('buy').innerHTML = `Buy <i class="dot"></i>${num(D.cost)}`;
+  $('bank').textContent = num(save.coins); $('best').textContent = save.best ? `Best ${num(save.best)}` : '';
   $('paints').innerHTML = PAINT.map(([n, c, p], i) => `<button aria-label="${n}" aria-pressed="${i === save.paint}" style="--c:${c || CARS[viewing].col}"><i></i>${save.own.includes(i) ? n : num(p)}</button>`).join('');
-  $('ups').innerHTML = Object.entries(UPS).map(([k, [n]]) => { const l = save.up[k]; return `<button data-k="${k}" ${l >= MAX || save.coins < cost(l) ? 'disabled' : ''}>${n}<u>${Array.from({ length: MAX }, (_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</u><small>${l >= MAX ? 'Penuh' : num(cost(l)) + ' syiling'}</small></button>`; }).join('');
-  $('misi').textContent = `Misi ${semak(save).filter((m) => m.siap).length}/3`;
-  document.querySelectorAll('.mute').forEach((b) => (b.textContent = `Bunyi: ${save.mute ? 'mati' : 'hidup'}`));
+  $('ups').innerHTML = Object.entries(UPS).map(([k, [n]]) => { const l = save.up[k]; return `<button data-k="${k}" ${l >= MAX || save.coins < cost(l) ? 'disabled' : ''}>${n}<u>${Array.from({ length: MAX }, (_, i) => `<i class="${i < l ? 'on' : ''}"></i>`).join('')}</u><small>${l >= MAX ? 'Max' : num(cost(l)) + ' coins'}</small></button>`; }).join('');
+  $('misi').textContent = `Missions ${semak(save).filter((m) => m.siap).length}/3`;
+  document.querySelectorAll('.mute').forEach((b) => (b.textContent = `Sound: ${save.mute ? 'off' : 'on'}`));
 }
-$('paints').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const i = [...$('paints').children].indexOf(b); if (!save.own.includes(i)) { if (save.coins < PAINT[i][2]) { b.lastChild.textContent = 'Kurang'; return setTimeout(garage, 700); } save.coins -= PAINT[i][2]; save.own.push(i); sound.buy(); } save.paint = i; store(); garage(); };
+$('paints').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const i = [...$('paints').children].indexOf(b); if (!save.own.includes(i)) { if (save.coins < PAINT[i][2]) { b.lastChild.textContent = 'Too few'; return setTimeout(garage, 700); } save.coins -= PAINT[i][2]; save.own.push(i); sound.buy(); } save.paint = i; store(); garage(); };
 function browse(d) { viewing = (viewing + d + CARS.length) % CARS.length; if (save.cars.includes(viewing)) { save.car = viewing; store(); } sound.swipe(); garage(); }
 $('prev').onclick = () => browse(-1); $('next').onclick = () => browse(1);
 $('buy').onclick = () => { const D = CARS[viewing]; if (save.coins < D.cost || save.cars.includes(viewing)) return; save.coins -= D.cost; save.cars.push(viewing); save.car = viewing; sound.buy(); store(); garage(); };
@@ -292,19 +292,19 @@ function trail(a, b, z, len) { const cnt = Math.floor(len / 2.6); for (let i = 0
 function copOff() { P.st = 'off'; cop.visible = false; $('siren').classList.remove('on'); }
 function copEnd(teks, mata) { copOff(); G.score += mata; toast(teks, '+' + num(mata)); G.row = -250; G.copAt = G.dist + 2600 + Math.random() * 1200; catat('cop'); }
 function copStep(dt, play) {
-  if (P.st === 'off') { if (play && G.dist > G.copAt && G.wait <= 0) { P.st = 'call'; P.t = 0; P.n = 0; G.energy = Math.min(100, G.energy + 30); toast('Polis mengejar!'); $('siren').classList.add('on'); } return; }
+  if (P.st === 'off') { if (play && G.dist > G.copAt && G.wait <= 0) { P.st = 'call'; P.t = 0; P.n = 0; G.energy = Math.min(100, G.energy + 30); toast('Police chase!'); $('siren').classList.add('on'); } return; }
   const beat = Math.floor(P.t / 0.36); P.t += dt; if (play && Math.floor(P.t / 0.36) !== beat && (P.st !== 'call' || P.t < 2.5)) sound.siren(Math.floor(P.t / 0.36) % 2);
   if (!play) { P.z -= FLOW * dt; return; }
   const enter = () => { P.st = 'enter'; P.lane = G.lane === 0 ? 1 : G.lane === 3 ? 2 : G.lane + (Math.random() < 0.5 ? -1 : 1); P.x = laneX(P.lane); P.z = 15; cop.visible = true; };
   if (P.st === 'call') { if (!pool.some((c) => c.on && c.z < 4)) enter(); return; }
   if (P.st === 'enter') { const sekat = Math.abs(P.x - G.x) < 2.3; P.z = sekat && P.z > 5 ? Math.max(6.5, P.z - 16 * dt) : P.z - 17 * dt; if (sekat && P.z > 5) { P.lane = G.lane === 0 ? 1 : G.lane - 1; } if (P.z < -26) { P.st = 'hunt'; P.cd = 1.5 + Math.random() * 0.5; } }
   else if (P.st === 'hunt') { P.cd -= dt; if (P.cd > 0.6) P.lane = G.lane; if (P.cd <= 0) { P.st = 'ram'; P.near = false; } if (G.boost > 0) P.z += 16 * dt; }
-  else if (P.st === 'ram') { P.z += (G.boost > 0 ? 40 : 27 + Math.min(8, G.t / 30)) * dt; if (P.z > 4 && !P.near) { P.near = true; G.nearN++; catat('near'); G.score += 200; G.energy = Math.min(100, G.energy + 22); toast('Nyaris!', '+200'); sound.near(); } if (P.z > 15) { if (++P.n >= 3) return copEnd('Polis terlepas!', 1000); enter(); } }
+  else if (P.st === 'ram') { P.z += (G.boost > 0 ? 40 : 27 + Math.min(8, G.t / 30)) * dt; if (P.z > 4 && !P.near) { P.near = true; G.nearN++; catat('near'); G.score += 200; G.energy = Math.min(100, G.energy + 22); toast('Near miss!', '+200'); sound.near(); } if (P.z > 15) { if (++P.n >= 3) return copEnd('Escaped!', 1000); enter(); } }
   P.x += clamp((laneX(P.lane) - P.x) * 6, -11, 11) * dt;
   if (P.st === 'enter' && Math.abs(P.z) < 5.5 && Math.abs(P.x - G.x) < 2.4 && G.boost <= 0) P.x = G.x + (P.x < G.x ? -2.4 : 2.4); // tolak ke tepi, bukan menembusi pemain
   if (Math.abs(P.z) < COPF.len / 2 + 1.95 && Math.abs(P.x - G.x) < HIT_X && (P.st !== 'enter' || G.boost > 0)) {
     const lontar = () => { const c = pool.find((q) => !q.on); if (c) { Object.assign(c, { on: true, f: COPF, still: false, x: P.x, z: P.z, y: 0, turn: null, id: ++uid }); c.m.geometry = COPF.geo; c.m.rotation.set(0, 0, 0); c.m.visible = true; fling(c); } };
-    if (G.boost > 0 || G.safe > 0 || G.shield) { if (!(G.boost > 0 || G.safe > 0)) { G.shield = 0; G.safe = 1.2; } lontar(); shake = 0.6; sound.smash(); G.smashN++; catat('smash'); trail(laneX(G.lane), laneX(G.lane), -70, 40); copEnd('Polis dirempuh!', 2000); }
+    if (G.boost > 0 || G.safe > 0 || G.shield) { if (!(G.boost > 0 || G.safe > 0)) { G.shield = 0; G.safe = 1.2; } lontar(); shake = 0.6; sound.smash(); G.smashN++; catat('smash'); trail(laneX(G.lane), laneX(G.lane), -70, 40); copEnd('Police smashed!', 2000); }
     else { shake = 1; lontar(); copOff(); die(); }
   }
 }
@@ -324,7 +324,7 @@ function spawnRow() {
 function move(d) {
   if (G.mode !== 'play') return; const to = clamp(G.lane + d, 0, 3); if (to === G.lane) return;
   const ahead = pool.filter((c) => c.on && !c.fly && Math.abs(c.x - laneX(G.lane)) < 1.2 && c.z < 0).sort((a, b) => b.z - a.z)[0];
-  if (ahead && G.boost <= 0) { const gap = (-ahead.z - ahead.f.len / 2 - 2.1) / (ahead.still ? G.v : G.v - FLOW); if (gap > 0 && gap < 0.62) { G.combo = G.comboT > 0 ? G.combo + 1 : 1; G.comboT = 4; G.nearN++; catat('near'); const p = 100 * G.combo; G.score += p; G.energy = Math.min(100, G.energy + 14); toast(G.combo > 1 ? `Nyaris! x${G.combo}` : 'Nyaris!', `+${p}`); sound.near(); } }
+  if (ahead && G.boost <= 0) { const gap = (-ahead.z - ahead.f.len / 2 - 2.1) / (ahead.still ? G.v : G.v - FLOW); if (gap > 0 && gap < 0.62) { G.combo = G.comboT > 0 ? G.combo + 1 : 1; G.comboT = 4; G.nearN++; catat('near'); const p = 100 * G.combo; G.score += p; G.energy = Math.min(100, G.energy + 14); toast(G.combo > 1 ? `Near miss! x${G.combo}` : 'Near miss!', `+${p}`); sound.near(); } }
   G.lane = to; sound.swipe();
 }
 function boost() { if (G.mode !== 'play' || G.energy < 100 || G.boost > 0) return; G.boost = nosTime(); G.energy = 0; nosT = 0; catat('nitro'); sound.nitro(G.boost); toast('NITRO!'); }
@@ -343,8 +343,8 @@ function step(dt) {
     c.z += c.still ? go : rel; if (c.turn && c.z > c.turn.at * 1.7 && c.turn.t < 1) { if (c.z > c.turn.at) { c.turn.t = Math.min(1, c.turn.t + dt * 1.6); c.x = lerp(laneX(c.lane), laneX(c.turn.to), smoothstep(c.turn.t, 0, 1)); } }
     const dz = Math.abs(c.z), dx = Math.abs(c.x - G.x);
     const kena = play && dz < c.f.len / 2 + 1.95 && dx < HIT_X;
-    if (kena && c.f.soft) { if (!c.hit) { c.hit = 1; const kebal = G.boost > 0 || G.safe > 0; if (!c.f.flat) fling(c); if (!kebal || !c.f.flat) sound.bump(); if (!kebal) { shake = Math.max(shake, 0.6); G.energy = Math.max(0, G.energy - 20); G.combo = G.comboT = 0; if (c.f.flat) G.v *= 0.72; toast(c.f.flat ? 'Lubang!' : 'Langgar kon!'); } } }
-    else if (kena) { if (G.boost > 0 || G.safe > 0) { fling(c); G.smashN++; catat('smash'); G.score += 250; toast('Rempuh!', '+250'); sound.smash(); shake = 0.35; } else if (G.shield) { G.shield = 0; G.safe = 1.2; fling(c); toast('Perisai pecah'); sound.smash(); shake = 0.5; } else { shake = 1; fling(c); die(); } }
+    if (kena && c.f.soft) { if (!c.hit) { c.hit = 1; const kebal = G.boost > 0 || G.safe > 0; if (!c.f.flat) fling(c); if (!kebal || !c.f.flat) sound.bump(); if (!kebal) { shake = Math.max(shake, 0.6); G.energy = Math.max(0, G.energy - 20); G.combo = G.comboT = 0; if (c.f.flat) G.v *= 0.72; toast(c.f.flat ? 'Pothole!' : 'Cones hit!'); } } }
+    else if (kena) { if (G.boost > 0 || G.safe > 0) { fling(c); G.smashN++; catat('smash'); G.score += 250; toast('Smash!', '+250'); sound.smash(); shake = 0.35; } else if (G.shield) { G.shield = 0; G.safe = 1.2; fling(c); toast('Shield broken'); sound.smash(); shake = 0.5; } else { shake = 1; fling(c); die(); } }
     if (c.z > 16) hide(c);
   }
   for (const c of coins) if (c.on) {
@@ -356,7 +356,7 @@ function step(dt) {
   if (G.wait > 0) { G.wait -= go; if (G.wait <= 0) G.row = -250; } else G.row += rel;
   copStep(dt, play);
   if (play) { let guard = 0; const lapang = () => G.wait <= 0 && P.st === 'off'; while (lapang() && G.row > -250 && guard++ < 12) { if (G.dist > G.workAt && G.row < -200) spawnWorks(); else spawnRow(); } }
-  const kerja = pool.find((c) => c.on && c.still && c.f.kind === 'pagar' && !c.fly); if (play && kerja && kerja.z > -120 && !G.warned) { G.warned = true; toast('Kerja jalan!'); } else if (!kerja) G.warned = false;
+  const kerja = pool.find((c) => c.on && c.still && c.f.kind === 'pagar' && !c.fly); if (play && kerja && kerja.z > -120 && !G.warned) { G.warned = true; toast('Roadworks!'); } else if (!kerja) G.warned = false;
   const hingga = 1400 - (G.dist % 1400); if (toll.visible) { toll.position.z += go; if (toll.position.z > 24) toll.visible = false; } else if (play && hingga < 300 && hingga > 200) { toll.visible = true; toll.position.z = -hingga; }
   const th = Math.floor(G.dist / 1400) % THEMES.length; if (play && th !== G.theme) { setTheme(th); toast(THEMES[th].name); }
   for (const s of segs) { s.g.position.z += go; if (s.g.position.z > SEG + 14) { s.g.position.z -= SEG * segs.length; dress(s, THEMES[G.theme].set); } }
@@ -396,31 +396,31 @@ const tmp = new THREE.Color();
 const show = (id) => { for (const s of ['hud', 'menu', 'over', 'paused', 'panel']) $(s).hidden = s !== id && !(s === 'hud' && id === 'paused'); };
 let toastT = 0; function toast(a, b = '') { const t = $('toast'); t.textContent = b ? `${a} ${b}` : a; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); }
 let old = {}; const put = (id, v) => { if (old[id] !== v) { old[id] = v; $(id).textContent = v; } };
-function hud() { put('score', num(G.score)); put('dist', num(G.dist) + ' m'); put('coins', num(G.coins)); put('kmh', String(Math.round(G.v * 4.2))); const n = Math.round(G.boost > 0 ? (G.boost / nosTime()) * 100 : G.energy); if (old.n !== n) { old.n = n; $('nitro').style.setProperty('--n', n); $('nitro').classList.toggle('full', n >= 100 && G.boost <= 0); } const p = [G.magnet > 0 && `Magnet ${Math.ceil(G.magnet)}s`, G.shield && 'Perisai', G.dbl > 0 && `Syiling 2x ${Math.ceil(G.dbl)}s`, G.slow > 0 && `Perlahan ${Math.ceil(G.slow / SLOW)}s`, G.comboT > 0 && G.combo > 1 && `Kombo x${G.combo}`].filter(Boolean).map((s) => `<span>${s}</span>`).join(''); if (old.p !== p) { old.p = p; $('power').innerHTML = p; } }
-function start() { sound.wake(); reset(); G.mode = 'play'; show('hud'); eye.set(G.x, 2.6, 6); toast(save.best ? 'Pecut!' : 'Leret untuk mengelak'); }
-function finish() { G.mode = 'over'; const trial = !save.cars.includes(viewing), s = Math.floor(G.score), best = !trial && s > save.best; if (!trial) { save.coins += G.coins - G.banked; G.banked = G.coins; } if (best) save.best = s; store(); garage(); $('overT').textContent = best ? 'Rekod baharu!' : 'Terbabas!'; $('total').textContent = num(s); $('sum').innerHTML = [['Jarak', num(G.dist) + ' m'], ['Syiling', trial ? 'Pandu uji sahaja' : '+' + num(G.coins)], ['Nyaris', G.nearN], ['Rempuh', G.smashN], ['Terbaik', num(save.best)]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''); $('revive').hidden = trial || G.revived || save.coins < HARGA; $('revive').innerHTML = `Sambung <i class="dot"></i>${HARGA}`; if (adaPapan && best && save.nama) hantarSkor(save.nama, save.best, CARS[viewing].name).catch(() => {}); show('over'); }
+function hud() { put('score', num(G.score)); put('dist', num(G.dist) + ' m'); put('coins', num(G.coins)); put('kmh', String(Math.round(G.v * 4.2))); const n = Math.round(G.boost > 0 ? (G.boost / nosTime()) * 100 : G.energy); if (old.n !== n) { old.n = n; $('nitro').style.setProperty('--n', n); $('nitro').classList.toggle('full', n >= 100 && G.boost <= 0); } const p = [G.magnet > 0 && `Magnet ${Math.ceil(G.magnet)}s`, G.shield && 'Shield', G.dbl > 0 && `Coins 2x ${Math.ceil(G.dbl)}s`, G.slow > 0 && `Slow ${Math.ceil(G.slow / SLOW)}s`, G.comboT > 0 && G.combo > 1 && `Combo x${G.combo}`].filter(Boolean).map((s) => `<span>${s}</span>`).join(''); if (old.p !== p) { old.p = p; $('power').innerHTML = p; } }
+function start() { sound.wake(); reset(); G.mode = 'play'; show('hud'); eye.set(G.x, 2.6, 6); toast(save.best ? 'Floor it!' : 'Swipe to dodge'); }
+function finish() { G.mode = 'over'; const trial = !save.cars.includes(viewing), s = Math.floor(G.score), best = !trial && s > save.best; if (!trial) { save.coins += G.coins - G.banked; G.banked = G.coins; } if (best) save.best = s; store(); garage(); $('overT').textContent = best ? 'New record!' : 'Crashed!'; $('total').textContent = num(s); $('sum').innerHTML = [['Distance', num(G.dist) + ' m'], ['Coins', trial ? 'Test drive only' : '+' + num(G.coins)], ['Near misses', G.nearN], ['Smashes', G.smashN], ['Best', num(save.best)]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''); $('revive').hidden = trial || G.revived || save.coins < HARGA; $('revive').innerHTML = `Continue <i class="dot"></i>${HARGA}`; if (adaPapan && best && save.nama) hantarSkor(save.nama, save.best, CARS[viewing].name).catch(() => {}); show('over'); }
 /** Sambung pusingan sekali sahaja dengan membayar syiling. */
 function revive() {
   if (G.mode !== 'over' || G.revived || save.coins < HARGA || !save.cars.includes(viewing)) return; save.coins -= HARGA; store(); sound.wake();
   for (const c of pool) hide(c); rows = []; copOff(); G.lane = clamp(Math.round(G.x / LANE + 1.5), 0, 3); Object.assign(G, { mode: 'play', revived: true, dead: 0, vx: 0, v: 18, safe: 2.6, boost: 0, slow: 0, combo: 0, comboT: 0, energy: Math.max(50, G.energy), row: -120, wait: 0, path: G.lane, prevPath: G.lane, workAt: G.dist + 700, copAt: Math.max(G.copAt, G.dist + 900), spin: 0, roll: 0 });
-  last = performance.now(); show('hud'); toast('Sambung!');
+  last = performance.now(); show('hud'); toast('Back in it!');
 }
 // ---- panel: misi, papan skor, cara pasang
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 let kembali = 'menu'; const panel = (tajuk, isi) => { if (G.mode !== 'menu' && G.mode !== 'over') return; if ($('panel').hidden) kembali = G.mode; $('pT').textContent = tajuk; $('pB').innerHTML = isi; show('panel'); };
 $('tutup').onclick = () => { garage(); show(kembali); };
-$('misi').onclick = () => panel('Misi hari ini', semak(save).map((m, i) => `<div class="misi${m.siap ? ' siap' : ''}"><span>${teksMisi(m)}</span><b>${m.siap ? 'Siap' : `<i class="dot"></i>${HADIAH[i]}`}</b><i class="bar" style="--w:${Math.round((m.n / m.had) * 100)}%"></i><small>${num(m.n)} / ${num(m.had)}</small></div>`).join('') + '<p>Misi baharu setiap hari. Hadiah terus masuk ke garaj.</p>');
+$('misi').onclick = () => panel("Today's missions", semak(save).map((m, i) => `<div class="misi${m.siap ? ' siap' : ''}"><span>${teksMisi(m)}</span><b>${m.siap ? 'Done' : `<i class="dot"></i>${HADIAH[i]}`}</b><i class="bar" style="--w:${Math.round((m.n / m.had) * 100)}%"></i><small>${num(m.n)} / ${num(m.had)}</small></div>`).join('') + '<p>New missions every day. Rewards go straight to your garage.</p>');
 async function papan() {
-  panel('Papan skor', '<p>Memuatkan…</p>'); const borang = `<form id="borang"><label for="nama">Nama samaran (jangan guna nama penuh)</label><div class="row"><input id="nama" maxlength="12" autocomplete="off" value="${esc(save.nama || '')}"><button>${save.nama ? 'Tukar' : 'Sertai'}</button></div><p id="status" role="status"></p></form>`;
-  let isi; try { const l = await senaraiTeratas(); isi = l.length ? `<ol>${l.map((r) => `<li${r.id === idSaya() ? ' class="saya"' : ''}><span>${esc(r.nama)}<small>${esc(r.kereta)}</small></span><b>${num(r.skor)}</b></li>`).join('')}</ol>` : '<p>Belum ada skor. Jadilah yang pertama!</p>'; } catch { isi = '<p>Papan skor tidak dapat dicapai. Semak internet dan cuba lagi.</p>'; }
-  if ($('panel').hidden || $('pT').textContent !== 'Papan skor') return; $('pB').innerHTML = isi + borang;
-  $('borang').onsubmit = async (e) => { e.preventDefault(); const n = bersihNama($('nama').value), st = $('status'); if (!n) return (st.textContent = 'Masukkan nama dahulu.'); save.nama = n; store(); if (!save.best) return (st.textContent = 'Nama disimpan. Skor dihantar selepas rekod pertama.'); st.textContent = 'Menghantar…'; try { await hantarSkor(n, save.best, CARS[save.car].name); papan(); } catch { st.textContent = 'Gagal dihantar. Cuba lagi.'; } };
+  panel('Leaderboard', '<p>Loading…</p>'); const borang = `<form id="borang"><label for="nama">Nickname (not your full name)</label><div class="row"><input id="nama" maxlength="12" autocomplete="off" value="${esc(save.nama || '')}"><button>${save.nama ? 'Change' : 'Join'}</button></div><p id="status" role="status"></p></form>`;
+  let isi; try { const l = await senaraiTeratas(); isi = l.length ? `<ol>${l.map((r) => `<li${r.id === idSaya() ? ' class="saya"' : ''}><span>${esc(r.nama)}<small>${esc(r.kereta)}</small></span><b>${num(r.skor)}</b></li>`).join('')}</ol>` : '<p>No scores yet. Be the first!</p>'; } catch { isi = '<p>Could not reach the leaderboard. Check your internet and try again.</p>'; }
+  if ($('panel').hidden || $('pT').textContent !== 'Leaderboard') return; $('pB').innerHTML = isi + borang;
+  $('borang').onsubmit = async (e) => { e.preventDefault(); const n = bersihNama($('nama').value), st = $('status'); if (!n) return (st.textContent = 'Enter a name first.'); save.nama = n; store(); if (!save.best) return (st.textContent = 'Name saved. Your score is sent after your first record.'); st.textContent = 'Sending…'; try { await hantarSkor(n, save.best, CARS[save.car].name); papan(); } catch { st.textContent = 'Could not send. Try again.'; } };
 }
 $('papan').hidden = $('papan2').hidden = !adaPapan; $('papan').onclick = $('papan2').onclick = papan;
 // ---- pasang pada telefon
 const terpasang = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone, ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); let tawaran = null;
 $('pasang').hidden = terpasang || !ios; addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); tawaran = e; $('pasang').hidden = false; }); addEventListener('appinstalled', () => ($('pasang').hidden = true));
-$('pasang').onclick = async () => { if (tawaran) { const t = tawaran; tawaran = null; t.prompt(); await t.userChoice; $('pasang').hidden = true; } else panel('Pasang Pecut', '<p>1. Buka laman ini dalam Safari.</p><p>2. Tekan butang Kongsi.</p><p>3. Pilih "Tambah ke Skrin Utama".</p><p>Selepas dibuka sekali dengan internet, Pecut boleh dimainkan tanpa talian.</p>'); };
+$('pasang').onclick = async () => { if (tawaran) { const t = tawaran; tawaran = null; t.prompt(); await t.userChoice; $('pasang').hidden = true; } else panel('Install Floor It', '<p>1. Open this page in Safari.</p><p>2. Tap the Share button.</p><p>3. Choose "Add to Home Screen".</p><p>After opening it once online, you can play Floor It offline.</p>'); };
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
 function toMenu() { G.mode = 'menu'; reset(); G.x = 0; G.v = 0; garage(); show('menu'); }
 function pause(on) { if (on && G.mode === 'play') { store(); G.mode = 'pause'; show('paused'); } else if (!on && G.mode === 'pause') { sound.wake(); G.mode = 'play'; show('hud'); last = performance.now(); } }
