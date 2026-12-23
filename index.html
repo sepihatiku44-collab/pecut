@@ -41,7 +41,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .coins{text-align:right;font-size:26px;text-shadow:0 2px 0 #24103a,0 0 8px #24103a}.dot{display:inline-block;width:.75em;height:.75em;border-radius:50%;background:var(--sun);box-shadow:inset -2px -2px 0 #c9820f;margin-right:.25em}
 #toast{align-self:center;margin-top:9vh;text-align:center;font-size:40px;line-height:1;opacity:0;text-shadow:0 3px 0 #24103a,0 0 12px #24103a}#toast.on{animation:pop 1.1s}
 @keyframes pop{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1.08)}75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px)}}
-#power{display:flex;gap:8px;justify-content:center;margin-top:6px;min-height:30px;font-size:16px}#power span{background:#24103a99;border-radius:6px;padding:3px 10px}
+#power{display:flex;gap:8px;justify-content:center;margin-top:8px;min-height:44px}#power span{position:relative;display:flex;align-items:center;justify-content:center;gap:3px;min-width:46px;height:42px;padding:0 8px 6px;background:#24103acc;border-radius:8px;overflow:hidden;color:var(--k)}#power svg{width:24px;height:24px;fill:currentColor}#power b{font-size:24px;line-height:1;color:#fff}#power i{position:absolute;left:0;bottom:0;height:6px;width:var(--w,100%);background:var(--k)}
+#power .magnet{--k:#ff6f88}#power .shield{--k:#38d6e8}#power .dbl{--k:#ffd23a}#power .slow{--k:#c3a5ff}#power .combo{--k:#ff9a4d}
+#count{position:absolute;left:0;right:0;top:30%;text-align:center;font-size:150px;line-height:1;text-shadow:0 6px 0 #24103a,0 0 24px #24103a;animation:kira .7s ease-out}@keyframes kira{from{transform:scale(1.5);opacity:.2}40%{transform:none;opacity:1}}
+.kiri .bottom{flex-direction:row-reverse}.kiri .speed{text-align:right}
 .bottom{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between}
 .speed{text-shadow:0 2px 0 #24103a,0 0 8px #24103a}#paints button{text-shadow:0 1px 3px #24103a,0 0 5px #24103a}.speed b{font-size:46px;line-height:.85;display:block}
 #nitro{pointer-events:auto!important;width:92px;height:92px;border-radius:50%;background:conic-gradient(var(--air) calc(var(--n)*1%),#24103a99 0);display:grid;place-items:center;padding:0;opacity:.8}
@@ -50,7 +53,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style>
 <section id="hud" class="screen" hidden>
   <div class="top"><button id="pause" aria-label="Pause"><i></i></button><div class="score"><b id="score">0</b><span id="dist">0 m</span></div><div class="coins"><b><i class="dot"></i><span id="coins">0</span></b></div></div>
-  <div id="power"></div><div id="toast" class="big" role="status"></div>
+  <div id="power"></div><div id="toast" class="big" role="status"></div><div id="count" class="big" role="status" hidden></div>
   <div class="bottom"><div class="speed"><b id="kmh">0</b>km/h</div><button id="nitro" style="--n:0"><span class="big">NITRO</span></button></div>
 </section>
 <style>
@@ -71,11 +74,18 @@ h1{font-size:clamp(50px,16vw,84px)!important}
 #stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:15px;text-shadow:0 1px 3px #24103a}#stats i{display:block;height:7px;margin-top:3px;background:linear-gradient(90deg,var(--air) var(--w),#24103acc 0)}
 #menu .go{min-height:62px;font-size:30px;background:var(--sun);color:var(--ink);white-space:nowrap}#menu #buy{background:#fff;font-size:26px;padding:0 6px}#buy:disabled{opacity:.6}#ups button{min-height:66px!important;padding:6px!important}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#menu .tabs button{margin:0;padding:0 10px}
+#pickcar #semua{height:auto;min-height:36px;background:none;display:inline-block;padding:0 12px;font-size:17px;text-decoration:underline;text-underline-offset:3px}#pickcar #semua span{white-space:nowrap}
+#tabs{display:grid;grid-template-columns:repeat(3,1fr);background:#24103acc;border-radius:8px;padding:4px;gap:4px}#tabs button{min-height:44px;border-radius:6px;background:none;font-size:18px}#tabs [aria-selected=true]{background:#fff;color:var(--ink)}
+#isi{height:94px;display:grid;align-items:center}#stats{font-size:17px!important}#stats i{height:9px!important}#paints button{font-size:15px!important;width:52px!important;height:70px!important}#paints .dot,#ups .dot{width:.7em;height:.7em;display:inline-block;margin:0 3px 0 0;border:0;vertical-align:-.04em;background:var(--sun);box-shadow:none}#paints span{white-space:nowrap}#paints .yakin span{background:var(--sun);color:var(--ink);text-shadow:none;border-radius:4px;padding:0 5px}
+#ups button{height:94px}#ups em{display:block;font-style:normal;font-size:15px;white-space:nowrap}#ups .yakin{background:var(--sun);color:var(--ink);opacity:1}#ups .yakin small{color:var(--ink)}#ups .yakin u i{background:#24103a44}#ups .yakin u i.on{background:var(--ink)}#menu #buy.yakin{background:var(--air)}
+#grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}#grid button{background:#3b2358;border-radius:8px;padding:0 0 8px;overflow:hidden;text-align:center;border:3px solid transparent}#grid [aria-pressed=true]{border-color:var(--sun)}#grid img{display:block;width:100%;height:auto}#grid b{display:block;font-size:26px;line-height:1}#grid small{font-size:16px;display:inline-flex;align-items:center;gap:4px}#grid .dot{margin:0}#grid svg{width:15px;height:15px;fill:#fff}#grid .kunci img{opacity:.6}
+.tetap{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 12px;padding:9px 0;min-height:52px;border-bottom:1px solid #fff3;font-size:20px;cursor:pointer}.tetap [type=range]{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:var(--air);touch-action:none}.tetap [type=checkbox]{appearance:none;-webkit-appearance:none;width:54px;height:30px;margin:0;border-radius:15px;background:#fff4;position:relative;cursor:pointer}.tetap [type=checkbox]::before{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}.tetap :checked{background:var(--air)}.tetap :checked::before{transform:translateX(24px)}.tetap input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.besar #dist,.besar .speed,.besar #power,.besar #best,.besar .tabs,.besar #pB,.besar .card dl{zoom:1.15}.besar #stats{font-size:20px!important}.besar #tabs button{font-size:21px}.besar #paints button,.besar #ups em,.besar #ups small{font-size:17px!important}.besar #ups button,.besar #semua{font-size:19px!important}
 </style>
 <section id="menu" class="screen">
-  <header><div><h1>Speed</h1><div class="tabs"><button class="mute">Sound: on</button><button id="misi">Missions 0/3</button><button id="papan" hidden>Scores</button><button id="pasang" hidden>Install</button></div></div><div class="coins"><b><i class="dot"></i><span id="bank">0</span></b><span id="best"></span></div></header>
-  <div class="dock"><div id="pickcar"><button id="prev" aria-label="Previous car"><i></i></button><div><b id="carName"></b><span id="carNo"></span></div><button id="next" aria-label="Next car"><i></i></button></div><div id="stats"></div>
-  <div id="paints" role="group" aria-label="Car colour"></div><div id="ups"></div><div class="row"><button class="go" id="buy" hidden></button><button class="go" id="play" disabled>Loading…</button></div></div>
+  <header><div><h1>Speed</h1><div class="tabs"><button id="tetapan">Settings</button><button id="misi">Missions 0/3</button><button id="papan" hidden>Scores</button><button id="pasang" hidden>Install</button></div></div><div class="coins"><b><i class="dot"></i><span id="bank">0</span></b><span id="best"></span></div></header>
+  <div class="dock"><div id="pickcar"><button id="prev" aria-label="Previous car"><i></i></button><div><b id="carName"></b><button id="semua"><span id="carNo"></span></button></div><button id="next" aria-label="Next car"><i></i></button></div><div id="tabs" role="tablist"><button role="tab" data-t="stats">Stats</button><button role="tab" data-t="paints">Paint</button><button role="tab" data-t="ups">Upgrades</button></div>
+  <div id="isi"><div id="stats"></div><div id="paints" role="group" aria-label="Car colour" hidden></div><div id="ups" hidden></div></div><div class="row"><button class="go" id="buy" hidden></button><button class="go" id="play" disabled>Loading…</button></div></div>
 </section>
 <style>
 .card{align-items:center;justify-content:center;background:#24103ab8;padding:22px}.card>div{width:min(380px,100%);display:grid;gap:14px;text-align:center}
@@ -89,7 +99,7 @@ h1{font-size:clamp(50px,16vw,84px)!important}
 </style>
 <section id="panel" class="screen card" hidden><div><h2 id="pT"></h2><div id="pB" class="scroll"></div><button class="go" id="tutup">Close</button></div></section>
 <section id="over" class="screen card" hidden><div><h2 id="overT">Crashed!</h2><div><span>Score</span><div id="total" class="big"></div></div><dl id="sum"></dl><button class="go" id="revive" hidden></button><button class="go" id="again">Play again</button><div class="row"><button id="home">Garage</button><button id="papan2" hidden>Leaderboard</button></div></div></section>
-<section id="paused" class="screen card" hidden><div><h2>Paused</h2><button class="go" id="resume">Resume</button><div class="row"><button class="mute">Sound: on</button><button id="quit">Garage</button></div></div></section>
+<section id="paused" class="screen card" hidden><div><h2>Paused</h2><button class="go" id="resume">Resume</button><div class="row"><button class="mute">Sound: on</button><button id="tetapan2">Settings</button><button id="quit">Garage</button></div></div></section>
 <script>addEventListener('error',()=>{if(!window.ready)document.getElementById('play').textContent='Failed to load. Refresh the page.'},true)</script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/utils/BufferGeometryUtils.js":"./vendor/BufferGeometryUtils.js"}}</script>
 <script type="module" src="src/main.js"></script>

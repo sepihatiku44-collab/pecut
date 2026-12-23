@@ -1,6 +1,6 @@
 // Simpan permainan untuk dimainkan tanpa internet. Tukar VERSI apabila fail dalam vendor/ atau icons/ berubah.
-const VERSI = 'pecut-2';
-const FAIL = ['./', 'index.html', 'manifest.webmanifest', 'src/main.js', 'src/cars.js', 'src/hatch.js', 'src/util.js', 'src/misi.js', 'src/papan.js', 'src/config.js', 'vendor/three.module.js', 'vendor/three.core.js', 'vendor/BufferGeometryUtils.js', 'vendor/saira-condensed-latin-600-normal.woff2', 'vendor/saira-extra-condensed-latin-800-normal.woff2', 'icons/192.png', 'icons/512.png', 'icons/180.png'];
+const VERSI = 'pecut-3';
+const FAIL = ['./', 'index.html', 'manifest.webmanifest', 'src/main.js', 'src/cars.js', 'src/hatch.js', 'src/util.js', 'src/misi.js', 'src/papan.js', 'src/config.js', 'vendor/three.module.js', 'vendor/three.core.js', 'vendor/BufferGeometryUtils.js', 'vendor/saira-condensed-latin-600-normal.woff2', 'vendor/saira-extra-condensed-latin-800-normal.woff2', 'icons/192.png', 'icons/512.png', 'icons/180.png', ...Array.from({ length: 12 }, (_, i) => `icons/cars/${i}.webp`)];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(VERSI).then((c) => c.addAll(FAIL.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('pecut-') && n !== VERSI).map((n) => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
