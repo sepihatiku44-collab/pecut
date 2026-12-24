@@ -1,11 +1,12 @@
 // Panel: misi, senarai kereta, papan skor dan cara pasang.
 import { CARS } from '../kereta/senarai.ts';
+import { hariCabaran } from '../teras/cabaran.ts';
 import { G, papar } from '../teras/keadaan.ts';
 import { HADIAH, semak, teksMisi } from '../teras/misi.ts';
 import { save, store } from '../teras/simpanan.ts';
 import { $, dekat, esc, num } from '../teras/util.ts';
 import { browse, garage } from './garaj.ts';
-import { adaPapan, bersihNama, hantarSkor, saya, segerak, senaraiTeratas } from './papan.ts';
+import { Ditolak, adaPapan, bersihNama, saya, segerak, senaraiTeratas, tukarNama } from './papan.ts';
 import { type NamaSkrin, show } from './skrin.ts';
 
 /** Skrin yang dibuka semula apabila panel ditutup. */
@@ -50,24 +51,40 @@ $('semua').onclick = () => {
     show('menu');
   };
 };
-export async function papan() {
-  panel('Leaderboard', '<p>Loading…</p>');
+const SALAH: Record<string, string> = {
+  nama_ditolak: 'That nickname is not allowed. Try another.',
+  data_tidak_sah: 'Use letters and numbers in your nickname.',
+};
+export async function papan(harian = false) {
+  const tab = (h: boolean, t: string) => `<button data-h="${h ? 1 : ''}" aria-pressed="${h === harian}">${t}</button>`,
+    kepala = `<div class="dua">${tab(false, 'All time')}${tab(true, 'Today')}</div>`;
+  /** Tukar tab. Dipasang semula setiap kali kandungan panel ditulis. */
+  const pasang = () =>
+    ($('pB').onclick = (e) => {
+      const h = dekat(e, '[data-h]')?.dataset.h;
+      if (h !== undefined && !!h !== harian) void papan(!!h);
+    });
+  panel('Leaderboard', kepala + '<p>Loading…</p>');
+  pasang();
   let borang = `<form id="borang"><label for="nama">Nickname (not your full name)</label><div class="row"><input id="nama" maxlength="12" autocomplete="off" value="${esc(save.nama || '')}"><button>${save.nama ? 'Change' : 'Join'}</button></div><p id="status" role="status"></p></form>`;
   let isi: string;
   try {
-    await segerak(save.nama, save.best, CARS[save.car].name);
-    const l = await senaraiTeratas(),
+    await segerak(save.nama).catch(() => {});
+    const l = await senaraiTeratas(harian),
       aku = saya(),
-      tempat = l.findIndex((r) => r.id === aku?.id) + 1 || aku?.kedudukan;
+      hariIni = aku?.harian?.hari === hariCabaran() ? aku.harian.kedudukan : undefined,
+      tempat = l.findIndex((r) => r.id === aku?.id) + 1 || (harian ? hariIni : aku?.kedudukan);
     if (tempat) borang = `<p id="tempat">Your rank: #${num(tempat)}</p>` + borang;
     isi = l.length
       ? `<ol>${l.map((r) => `<li${r.id === aku?.id ? ' class="saya"' : ''}><span>${esc(r.nama)}<small>${esc(r.kereta)}</small></span><b>${num(r.skor)}</b></li>`).join('')}</ol>`
-      : '<p>No scores yet. Be the first!</p>';
+      : `<p>${harian ? "Nobody has finished today's challenge yet. Find it under Modes." : 'No scores yet. Be the first!'}</p>`;
   } catch {
     isi = '<p>Could not reach the leaderboard. Check your internet and try again.</p>';
   }
-  if ($('panel').hidden || $('pT').textContent !== 'Leaderboard') return;
-  $('pB').innerHTML = isi + borang;
+  // pemain mungkin sudah menutup panel atau menukar tab semasa menunggu
+  if ($('panel').hidden || $('pT').textContent !== 'Leaderboard' || !$('pB').innerHTML.includes('Loading')) return;
+  if ($('pB').querySelector<HTMLElement>('[aria-pressed=true]')?.dataset.h !== (harian ? '1' : '')) return;
+  $('pB').innerHTML = kepala + isi + borang;
   $('borang').onsubmit = async (e) => {
     e.preventDefault();
     const n = bersihNama($<HTMLInputElement>('nama').value),
@@ -76,23 +93,24 @@ export async function papan() {
       st.textContent = 'Enter a name first.';
       return;
     }
-    save.nama = n;
-    store();
-    if (!save.best) {
-      st.textContent = 'Name saved. Your score is sent after your first record.';
-      return;
-    }
     st.textContent = 'Sending…';
     try {
-      await hantarSkor(n, save.best, CARS[save.car].name);
-      void papan();
-    } catch {
-      st.textContent = 'Could not send. Try again.';
+      await tukarNama(n);
+      save.nama = n;
+      store();
+      if (!saya()?.tunggu.length && !saya()?.id) {
+        st.textContent = 'You are in! Your next online run will be sent.';
+        return;
+      }
+      await segerak(n);
+      void papan(harian);
+    } catch (x) {
+      st.textContent = (x instanceof Ditolak && SALAH[x.message]) || 'Could not send. Try again.';
     }
   };
 }
 $('papan').hidden = $('papan2').hidden = !adaPapan;
-$('papan').onclick = $('papan2').onclick = papan;
+$('papan').onclick = $('papan2').onclick = () => void papan(G.mode === 'over' && G.jenis === 'harian');
 /** Peristiwa Chrome yang belum ada dalam jenis DOM standard. */
 interface TawaranPasang extends Event {
   prompt(): Promise<void>;

@@ -3,7 +3,8 @@ import { sound } from '../bunyi.ts';
 import { CARS } from '../kereta/senarai.ts';
 import { seat } from '../kereta/pemain.ts';
 import { BONUS, MAGNET, NITRO, kereta, papar } from '../teras/keadaan.ts';
-import type { NaikTaraf } from '../teras/jenis.ts';
+import { ALAT } from '../teras/alat.ts';
+import type { JenisAlat, NaikTaraf } from '../teras/jenis.ts';
 import { semak } from '../teras/misi.ts';
 import { save, store } from '../teras/simpanan.ts';
 import { $, dekat, num } from '../teras/util.ts';
@@ -35,7 +36,14 @@ export function garage() {
   $('stats').innerHTML =
     bar('Speed', 0.35 + (D.speed - 1) * 2.5) +
     bar('Handling', 0.35 + (D.grip - 1) * 1.6) +
-    bar('Nitro', 0.35 + (D.nos - 1) * 1.05);
+    bar('Nitro', 0.35 + (D.nos - 1) * 1.05) +
+    `<p>${D.khas[1]}</p>`;
+  $('mod').hidden = !mine;
+  $('alat').innerHTML = (Object.keys(ALAT) as JenisAlat[])
+    .map(
+      (k) => `<button data-k="${k}">${ALAT[k].tajuk}<b>${ALAT[k].senarai[save.alat[k]].nama}</b><small>Change</small></button>`,
+    )
+    .join('');
   $('play').textContent = mine ? 'Go!' : 'Test drive';
   const beli = $<HTMLButtonElement>('buy');
   beli.hidden = mine;
@@ -110,7 +118,7 @@ $('paints').onclick = (e) => {
 };
 const bukaTab = (t: string) => {
   for (const b of $('tabs').querySelectorAll<HTMLElement>('[data-t]')) b.setAttribute('aria-selected', String(b.dataset.t === t));
-  for (const k of ['stats', 'paints', 'ups']) $(k).hidden = k !== t;
+  for (const k of ['stats', 'paints', 'alat', 'ups']) $(k).hidden = k !== t;
 };
 $('tabs').onclick = (e) => {
   const t = dekat(e, 'button')?.dataset.t;

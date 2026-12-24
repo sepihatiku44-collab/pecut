@@ -1,5 +1,5 @@
 // Keadaan permainan yang dikongsi: G = pusingan semasa, P = polis, B = bos, papar = paparan.
-import type { Kereta, KeadaanBos, KeadaanPolis, Mod, Mutu, NamaMutu } from './jenis.ts';
+import type { JenisPusingan, Kebolehan, Kereta, KeadaanBos, KeadaanPolis, Mod, Mutu, NaikTaraf, NamaMutu } from './jenis.ts';
 import { CARS } from '../kereta/senarai.ts';
 import { save } from './simpanan.ts';
 
@@ -9,6 +9,16 @@ export const MAGNET = (l: number) => 7 + l * 1.5;
 export const BONUS = (l: number) => 1 + l * 0.2;
 export const G = {
   mode: 'menu' as Mod,
+  jenis: 'biasa' as JenisPusingan,
+  /** Time Attack: saat yang tinggal. */
+  masa: 0,
+  habis: false,
+  /** Langkah tutorial: 0 tiada, 1 kemudi, 2 nitro, 3 near miss. */
+  tutor: 0,
+  tutorN: 0,
+  tutorT: 0,
+  coinN: 0,
+  shieldAt: 0,
   t: 0,
   dist: 0,
   score: 0,
@@ -89,4 +99,10 @@ export const kereta = () => {
   return papar.cur;
 };
 export const cruise = (t: number) => (25 + 33 * (1 - Math.exp(-t / 95))) * CARS[papar.viewing].speed;
-export const nosTime = () => NITRO(save.up.nitro) * CARS[papar.viewing].nos;
+/** Tahap naik taraf yang berkuat kuasa. Cabaran harian adil: tiada naik taraf. */
+export const aras = (k: NaikTaraf) => (G.jenis === 'harian' ? 0 : save.up[k]);
+export const khas = (k: Kebolehan) => CARS[papar.viewing].khas[0] === k;
+/** Masa yang menentukan kesukaran. Cabaran harian mengira dari jarak, supaya jalannya sama untuk semua. */
+export const masaReka = () => (G.jenis === 'harian' ? G.dist / 48 : G.t);
+export const comboT = () => (khas('combo') ? 6 : 4);
+export const nosTime = () => NITRO(aras('nitro')) * CARS[papar.viewing].nos;

@@ -7,7 +7,9 @@ import { fling, letak, pool, vehicle } from './trafik.ts';
 import { blobGeo, blobMat, carMat } from '../paparan/bahan.ts';
 import { tambahCahaya } from '../paparan/neon.ts';
 import { bend, scene } from '../paparan/pemapar.ts';
-import { B, FLOW, G, HIT_X, P, papar } from '../teras/keadaan.ts';
+import { acak } from '../teras/acak.ts';
+import { getar } from '../teras/getar.ts';
+import { B, FLOW, G, HIT_X, P, khas, papar } from '../teras/keadaan.ts';
 import { catat } from '../teras/simpanan.ts';
 import { $, clamp, laneX, num } from '../teras/util.ts';
 import { toast } from '../ui/skrin.ts';
@@ -76,12 +78,12 @@ function copEnd(teks: string, mata: number) {
   G.score += mata;
   toast(teks, '+' + num(mata));
   G.row = -250;
-  G.copAt = G.dist + 2600 + Math.random() * 1200;
+  G.copAt = G.dist + 2600 + acak() * 1200;
   catat('cop');
 }
 export function copStep(dt: number, play: boolean) {
   if (P.st === 'off') {
-    if (play && G.dist > G.copAt && G.wait <= 0 && B.st === 'off' && G.dist < G.bossAt - 900) {
+    if (play && G.jenis !== 'masa' && G.dist > G.copAt && G.wait <= 0 && B.st === 'off' && G.dist < G.bossAt - 900) {
       P.st = 'call';
       P.t = 0;
       P.n = 0;
@@ -100,7 +102,7 @@ export function copStep(dt: number, play: boolean) {
   }
   const enter = () => {
     P.st = 'enter';
-    P.lane = G.lane === 0 ? 1 : G.lane === 3 ? 2 : G.lane + (Math.random() < 0.5 ? -1 : 1);
+    P.lane = G.lane === 0 ? 1 : G.lane === 3 ? 2 : G.lane + (acak() < 0.5 ? -1 : 1);
     P.x = laneX(P.lane);
     P.z = 15;
     cop.visible = true;
@@ -117,7 +119,7 @@ export function copStep(dt: number, play: boolean) {
     }
     if (P.z < -26) {
       P.st = 'hunt';
-      P.cd = 1.5 + Math.random() * 0.5;
+      P.cd = 1.5 + acak() * 0.5;
     }
   } else if (P.st === 'hunt') {
     P.cd -= dt;
@@ -136,10 +138,11 @@ export function copStep(dt: number, play: boolean) {
       G.score += 200;
       G.energy = Math.min(100, G.energy + 22);
       toast('Near miss!', '+200');
+      getar(25);
       sound.near();
     }
     if (P.z > 15) {
-      if (++P.n >= 3) return copEnd('Escaped!', 1000);
+      if (++P.n >= (khas('hantu') ? 2 : 3)) return copEnd('Escaped!', 1000);
       enter();
     }
   }

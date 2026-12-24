@@ -65,8 +65,8 @@ export const RUPA: Record<NamaRupa, { rupa: Rupa; hias: (b: Badan, D: SpecKereta
     rupa: otot,
     hias(b, D) {
       jalurCat(b, 0.1, 0.33, D.stripe, { muka: false, ekor: false });
-      b.tampal('atas', 'mix', D.stripe ?? HITAM, [[-2.4, 0.1], [-1.75, 0.1], [-1.75, 0.33], [-2.4, 0.33]], 0.003, 0.2);
-      b.tampal('muka', 'mix', D.stripe ?? HITAM, [[0.1, 0.75], [0.33, 0.75], [0.33, 0.9], [0.1, 0.9]], 0.003, 0.1);
+      if (!b.tanpa.jalur) b.tampal('atas', 'mix', D.stripe ?? HITAM, [[-2.4, 0.1], [-1.75, 0.1], [-1.75, 0.33], [-2.4, 0.33]], 0.003, 0.2);
+      if (!b.tanpa.jalur) b.tampal('muka', 'mix', D.stripe ?? HITAM, [[0.1, 0.75], [0.33, 0.75], [0.33, 0.9], [0.1, 0.9]], 0.003, 0.1);
       pintu(b, -0.6, 0.5, 0.36);
       pemegang(b, -0.46);
       cerminSisi(b, 0.42);
@@ -141,7 +141,7 @@ export const RUPA: Record<NamaRupa, { rupa: Rupa; hias: (b: Badan, D: SpecKereta
     rupa: sedanLumba,
     hias(b, D) {
       jalurCat(b, 0.3, 0.46, D.stripe, { muka: false, bumbung: false, ekor: false });
-      b.tampal('sisi', 'mix', D.stripe ?? HITAM, [[-1.0, 0.36], [0.94, 0.3], [0.94, 0.38], [-1.0, 0.5]], 0.004);
+      if (!b.tanpa.jalur) b.tampal('sisi', 'mix', D.stripe ?? HITAM, [[-1.0, 0.36], [0.94, 0.3], [0.94, 0.38], [-1.0, 0.5]], 0.004);
       pintu(b, -0.33, 0.72, 0.33);
       pintu(b, -1.02, -0.37, 0.33);
       pemegang(b, -0.22);
@@ -357,7 +357,7 @@ export const RUPA: Record<NamaRupa, { rupa: Rupa; hias: (b: Badan, D: SpecKereta
       // corong segi tiga di hadapan roda belakang dan jalur sisi
       gelap(b, 'sisi', [[-0.46, 0.68], [-0.88, 0.7], [-0.86, 0.4], [-0.74, 0.36]]);
       b.garis('sisi', '#ffffff', [[-0.6, 0.5], [-0.88, 0.56]], 0.03, 'paint', 0.016);
-      b.tampal('sisi', 'mix', D.stripe ?? '#ffffff', [[0.94, 0.33], [-0.8, 0.33], [-0.78, 0.37], [0.94, 0.4]], 0.004);
+      if (!b.tanpa.jalur) b.tampal('sisi', 'mix', D.stripe ?? '#ffffff', [[0.94, 0.33], [-0.8, 0.33], [-0.78, 0.37], [0.94, 0.4]], 0.004);
       bilah(b, -1.3, -0.72, 6, (x) => b.f.relZ(x) - 0.05);
       for (const x of [-1.5, -1.66, -1.82])
         b.garis('atas', HITAM, [[x, 0], [x, 0.56]], 0.05);

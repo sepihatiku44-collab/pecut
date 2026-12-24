@@ -2,87 +2,22 @@
 import * as THREE from 'three';
 import { gifts, trail } from './barang.ts';
 import { kenderaanAwam } from '../kereta/awam.ts';
+import { bas, lori } from '../kereta/berat.ts';
 import type { Badan } from '../kereta/poligon.ts';
 import { type Berus, brush, flag } from '../paparan/bentuk.ts';
 import { burst } from '../paparan/kesan.ts';
-import type { Bentuk, JenisHalangan, JenisKenderaan, Titik, Unit } from '../teras/jenis.ts';
-import { FLOW, G, cruise } from '../teras/keadaan.ts';
+import type { Bentuk, JenisHalangan, JenisKenderaan, Unit } from '../teras/jenis.ts';
+import { acak, semaiBaris } from '../teras/acak.ts';
+import { FLOW, G, cruise, khas, masaReka } from '../teras/keadaan.ts';
 import { atur, clamp, laneX, lerp, pick } from '../teras/util.ts';
 
 const KINDS: Record<JenisKenderaan, number> = { sedan: 4.3, van: 4.9, lori: 8.2, bas: 9.6 };
 /** hias menambah bentuk lepas; tampal menampal jalur pada badan sedan atau van. */
 export function vehicle(kind: JenisKenderaan, col: string, hias?: (b: Berus) => void, tampal?: (b: Badan) => void): Bentuk {
-  const b = brush(),
-    len = KINDS[kind],
-    tyre = (x: number, z: number, r = 0.34) => {
-      const g = new THREE.CylinderGeometry(r, r, 0.26, 10);
-      g.rotateZ(Math.PI / 2);
-      g.translate(x, r, z);
-      b.put(g, '#17161d');
-      const h = new THREE.CylinderGeometry(r * 0.55, r * 0.55, 0.28, 8);
-      h.rotateZ(Math.PI / 2);
-      h.translate(x, r, z);
-      b.put(h, '#b9bdc8');
-    };
-  const prof = (pts: Titik[], w: number, c: string) => {
-    const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([z, y]) => new THREE.Vector2(z, y))), {
-      depth: w - 0.16,
-      bevelSize: 0.08,
-      bevelThickness: 0.08,
-      bevelSegments: 1,
-    });
-    g.translate(0, 0, -(w - 0.16) / 2);
-    g.rotateY(Math.PI / 2);
-    return b.put(g, c);
-  }; // z sisi = hadapan
-  const lights = (y: number, w: number, z: number, h = 0.16) => {
-    for (const s of [-1, 1]) {
-      b.box(0.42, h, 0.08, s * (w / 2 - 0.3), y, z, '#ff2438');
-      b.box(0.4, h, 0.08, s * (w / 2 - 0.3), y, -z, '#fff6d8');
-    }
-    b.box(0.5, 0.14, 0.06, 0, y - 0.24, z, '#f4f4f0');
-  };
-  if (kind === 'sedan' || kind === 'van') b.siap(kenderaanAwam(kind, col, tampal));
-  if (kind === 'lori') {
-    b.box(2.35, 2.6, 5.7, 0, 2.15, 1.15, '#f1ede4');
-    b.box(2.38, 0.5, 5.72, 0, 1.6, 1.15, col);
-    for (const x of [-0.58, 0.58]) b.box(1.1, 2.3, 0.05, x, 2.15, 4.02, '#dcd7cc');
-    prof(
-      [
-        [2.0, 0.5],
-        [4.0, 0.5],
-        [4.0, 1.5],
-        [3.7, 2.6],
-        [2.0, 2.65],
-      ],
-      2.2,
-      col,
-    );
-    b.box(2.0, 0.8, 0.1, 0, 2.0, -3.98, '#1b2230');
-    b.box(2.1, 0.25, 7.6, 0, 0.7, 0.1, '#33323d');
-    lights(0.72, 2.3, 4.08, 0.2);
-    for (const z of [-3, 1.9, 3]) for (const s of [-1, 1]) tyre(s * 1.0, z, 0.46);
-  }
-  if (kind === 'bas') {
-    prof(
-      [
-        [-4.7, 0.4],
-        [4.7, 0.4],
-        [4.72, 2.7],
-        [4.4, 2.95],
-        [-4.7, 2.95],
-      ],
-      2.35,
-      col,
-    );
-    for (const s of [-1, 1]) b.box(0.05, 0.85, 8.4, s * 1.185, 2.0, 0, '#1b2230');
-    b.box(2, 0.9, 0.06, 0, 2.05, 4.78, '#1b2230');
-    b.box(2.38, 0.22, 9.2, 0, 1.2, 0, '#ffffff');
-    lights(0.95, 2.35, 4.78, 0.3);
-    for (const z of [-3, 3]) for (const s of [-1, 1]) tyre(s * 1.08, z, 0.46);
-  }
+  const b = brush();
+  b.siap(kind === 'lori' ? lori(col) : kind === 'bas' ? bas(col) : kenderaanAwam(kind, col, tampal));
   hias?.(b);
-  return { geo: b.done(), len, w: kind === 'sedan' ? 1.8 : kind === 'van' ? 1.95 : 2.35, kind };
+  return { geo: b.done(), len: KINDS[kind], w: kind === 'sedan' ? 1.8 : kind === 'van' ? 1.95 : 2.35, kind };
 }
 export const FLEET: Record<JenisKenderaan, Bentuk[]> = {
   sedan: ['#3f8ee0', '#f2f0ea', '#e9b93a', '#7b5cd6', '#2fa88a', '#c23b4a'].map((c) => vehicle('sedan', c)),
@@ -273,10 +208,11 @@ export function letak(f: Bentuk, lane: number, x: number, z: number, lain: Parti
 }
 /** Kerja jalan: satu lorong tepi ditutup, dengan halangan pegun lain. Diletakkan supaya tiba selepas baris trafik terakhir, dan satu lorong sentiasa selamat. */
 export function spawnWorks() {
-  const v = cruise(G.t + 5),
-    hard = clamp(G.t / 110, 0, 1),
+  semaiBaris();
+  const v = cruise(masaReka() + 5),
+    hard = clamp(masaReka() / 110, 0, 1),
     jeda = v * lerp(1.5, 1.05, hard),
-    n = 3 + Math.floor(Math.random() * 3),
+    n = 3 + Math.floor(acak() * 3),
     shut = G.path < 2 ? 3 : 0;
   let z = -v * (-G.row / (v - FLOW) + 0.5);
   const put = (kind: JenisHalangan, l: number, zz: number) => {
@@ -286,45 +222,50 @@ export function spawnWorks() {
   for (let i = 0; i < n; i++) {
     G.prevPath = G.path;
     const boleh = [G.path - 1, G.path, G.path + 1].filter((l) => l >= 0 && l < 4 && l !== shut);
-    G.path = pick(boleh);
+    G.path = pick(boleh, acak);
     put('pagar', shut, z);
     put('kon', shut, z - jeda * 0.5);
     const lain = [0, 1, 2, 3].filter((l) => l !== shut && l !== G.path);
-    const l = lain.includes(G.prevPath) ? G.prevPath : pick(lain);
-    put(Math.random() < 0.35 + hard * 0.25 ? 'pagar' : pick(['kon', 'lubang'] as const), l, z);
-    if (Math.random() < hard * 0.6) {
+    const l = lain.includes(G.prevPath) ? G.prevPath : pick(lain, acak);
+    put(acak() < 0.35 + hard * 0.25 ? 'pagar' : pick(['kon', 'lubang'] as const, acak), l, z);
+    if (acak() < hard * 0.6) {
       const lagi = lain.find((q) => q !== l);
-      if (lagi !== undefined) put(pick(['lubang', 'kon'] as const), lagi, z);
+      if (lagi !== undefined) put(pick(['lubang', 'kon'] as const, acak), lagi, z);
     }
     trail(laneX(G.prevPath), laneX(G.path), z, jeda * 0.8);
     z -= jeda;
   }
   trail(laneX(G.path), laneX(G.path), z - v, 30);
   G.wait = -z - 235;
-  G.workAt = G.dist - z + 800 + Math.random() * 500;
+  G.workAt = G.dist - z + 800 + acak() * 500;
 }
 /** Satu baris trafik. Sekurang-kurangnya satu lorong (path) sentiasa kosong dan boleh dicapai dari baris sebelumnya. */
 export function spawnRow() {
-  const rel = cruise(G.t + 5) - FLOW,
-    hard = clamp(G.t / 110, 0, 1),
-    secs = lerp(1.55, 0.92, hard) + Math.random() * 0.35,
+  semaiBaris();
+  const rel = cruise(masaReka() + 5) - FLOW,
+    hard = clamp(masaReka() / 110, 0, 1),
+    secs = lerp(1.55, 0.92, hard) + acak() * 0.35,
     z = G.row;
   G.prevPath = G.path;
-  const r = Math.random();
+  const r = acak();
   G.path = clamp(G.path + (r < 0.4 ? -1 : r < 0.8 ? 1 : 0), 0, 3);
-  const free = [0, 1, 2, 3].filter((l) => l !== G.path).sort(() => Math.random() - 0.5),
-    n = Math.random() < lerp(0.25, 0.75, hard) ? (Math.random() < hard * 0.55 ? 3 : 2) : 1,
+  const free = [0, 1, 2, 3]
+      .filter((l) => l !== G.path)
+      .map((l) => [l, acak()])
+      .sort((a, b) => a[1] - b[1])
+      .map((q) => q[0]),
+    n = acak() < lerp(0.25, 0.75, hard) ? (acak() < hard * 0.55 ? 3 : 2) : 1,
     used = free.slice(0, n);
-  if (Math.random() < 0.7 && !used.includes(G.prevPath) && G.prevPath !== G.path) used[0] = G.prevPath; // paksa pemain bergerak
+  if (acak() < 0.7 && !used.includes(G.prevPath) && G.prevPath !== G.path) used[0] = G.prevPath; // paksa pemain bergerak
   let long = 0;
   for (const l of new Set(used)) {
-    const q = Math.random(),
+    const q = acak(),
       kind = q < 0.6 ? 'sedan' : q < 0.8 ? 'van' : q < 0.92 ? 'lori' : 'bas',
-      f = pick(FLEET[kind]);
-    letak(f, l, laneX(l), z - f.len / 2 - Math.random() * 2);
+      f = pick(FLEET[kind], acak);
+    letak(f, l, laneX(l), z - f.len / 2 - acak() * 2);
     long = Math.max(long, f.len);
   }
-  if (hard > 0.15 && Math.random() < 0.3 * hard) {
+  if (hard > 0.15 && acak() < 0.3 * hard) {
     // tukar lorong dengan lampu isyarat, tidak pernah ke lorong selamat
     const taken = new Set(used),
       sebelah = (q: Unit) => [q.lane - 1, q.lane + 1].find((l) => l >= 0 && l < 4 && l !== G.path && !taken.has(l)),
@@ -334,17 +275,17 @@ export function spawnRow() {
   }
   const gap = rel * secs + long;
   G.rows.push({ z, end: z - long - 3, lane: G.path });
-  if (Math.random() < 0.72) {
+  if (acak() < 0.72) {
     trail(laneX(G.prevPath), laneX(G.path), z, Math.min(gap * 0.95, 30));
   } else if (--G.gift <= 0) {
-    const g = pick(gifts);
+    const g = pick(gifts, acak);
     if (!g.on) {
       atur(g, { on: true, x: laneX(G.path), z: z + 6 });
       g.g.visible = true;
       G.gift = 5;
     }
   }
-  G.gift -= 0.5;
+  G.gift -= khas('hadiah') ? 0.9 : 0.5;
   G.row = z - gap;
 }
 export function fling(c: Unit) {

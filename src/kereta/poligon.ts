@@ -103,15 +103,65 @@ const SEGI = 8,
   PINTAS = Math.cos((3 / SEGI) * Math.PI),
   BAWAH = '#141619';
 
-export class Badan {
+/** Bongkah dan keping lepas: asas bagi badan kereta, lori dan bas. */
+export class Bongkah {
   readonly k = new Kepingan();
+  /** Bongkah enam muka: empat bucu satu hujung, empat bucu hujung lain. */
+  bongkah(zon: Zon, warna: string, a: P3[], b: P3[]) {
+    const c = [...a, ...b].reduce((s, p) => s.add(p), V(0, 0, 0)).multiplyScalar(1 / 8);
+    for (const m of [a, b, ...[0, 1, 2, 3].map((i) => [a[i], a[(i + 1) % 4], b[(i + 1) % 4], b[i]])]) {
+      const n = m[2].clone().sub(m[0]).cross(m[3].clone().sub(m[1]));
+      if (n.length() < 1e-9) continue;
+      if (n.dot(m[0].clone().add(m[2]).multiplyScalar(0.5).sub(c)) < 0) n.negate();
+      this.k.poli(zon, warna, m, n.normalize());
+    }
+  }
+  kotak(zon: Zon, warna: string, [x0, x1]: Titik, [y0, y1]: Titik, [z0, z1]: Titik) {
+    const m = (z: number) => [V(x0, y0, z), V(x1, y0, z), V(x1, y1, z), V(x0, y1, z)];
+    this.bongkah(zon, warna, m(z0), m(z1));
+  }
+  /** Keping [x, y] yang ditebalkan sepanjang z. */
+  keping(zon: Zon, warna: string, p: Titik[], z0: number, z1: number) {
+    const m = (z: number) => p.map(([x, y]) => V(x, y, z)),
+      [a, b] = [m(z0), m(z1)],
+      t = THREE.ShapeUtils.triangulateShape(
+        p.map(([x, y]) => new THREE.Vector2(x, y)),
+        [],
+      ),
+      putar = THREE.ShapeUtils.isClockWise(p.map(([x, y]) => new THREE.Vector2(x, y))) ? -1 : 1;
+    for (const q of t) {
+      this.k.poli(
+        zon,
+        warna,
+        q.map((i) => a[i]),
+        V(0, 0, Math.sign(z0 - z1)),
+      );
+      this.k.poli(
+        zon,
+        warna,
+        q.map((i) => b[i]),
+        V(0, 0, Math.sign(z1 - z0)),
+      );
+    }
+    p.forEach((_, i) => {
+      const j = (i + 1) % p.length,
+        n = V(p[j][1] - p[i][1], p[i][0] - p[j][0], 0).multiplyScalar(putar);
+      if (n.length() > 1e-6) this.k.poli(zon, warna, [a[i], a[j], b[j], b[i]], n.normalize());
+    });
+  }
+}
+
+export class Badan extends Bongkah {
   /** Permukaan badan: tampalan dipotong mengikut segi tiga ini. */
   private muka: { p: [P3, P3, P3]; /** satah sebenar */ s: P3; /** arah cahaya */ n: P3 }[] = [];
   readonly f: Record<'lebar' | 'bahu' | 'birai' | 'masuk' | 'relY' | 'relZ' | 'atas', (x: number) => number>;
   readonly r: Rupa;
+  /** Bahagian asal yang ditinggalkan kerana pemain memasang alat ganti. */
+  readonly tanpa = { sayap: false, jalur: false };
   private readonly stesen: number[];
   private readonly rentas: Titik[][];
   constructor(r: Rupa) {
+    super();
     this.r = r;
     // stesen utama: hujung, bucu tajam dan empat titik pada setiap gerbang roda; di antaranya semua garis lurus
     const st = [r.ekor, r.muncung];
@@ -389,49 +439,6 @@ export class Badan {
         0.12,
       );
     }
-  }
-  /** Bongkah enam muka: empat bucu satu hujung, empat bucu hujung lain. */
-  bongkah(zon: Zon, warna: string, a: P3[], b: P3[]) {
-    const c = [...a, ...b].reduce((s, p) => s.add(p), V(0, 0, 0)).multiplyScalar(1 / 8);
-    for (const m of [a, b, ...[0, 1, 2, 3].map((i) => [a[i], a[(i + 1) % 4], b[(i + 1) % 4], b[i]])]) {
-      const n = m[2].clone().sub(m[0]).cross(m[3].clone().sub(m[1]));
-      if (n.length() < 1e-9) continue;
-      if (n.dot(m[0].clone().add(m[2]).multiplyScalar(0.5).sub(c)) < 0) n.negate();
-      this.k.poli(zon, warna, m, n.normalize());
-    }
-  }
-  kotak(zon: Zon, warna: string, [x0, x1]: Titik, [y0, y1]: Titik, [z0, z1]: Titik) {
-    const m = (z: number) => [V(x0, y0, z), V(x1, y0, z), V(x1, y1, z), V(x0, y1, z)];
-    this.bongkah(zon, warna, m(z0), m(z1));
-  }
-  /** Keping [x, y] yang ditebalkan sepanjang z. */
-  keping(zon: Zon, warna: string, p: Titik[], z0: number, z1: number) {
-    const m = (z: number) => p.map(([x, y]) => V(x, y, z)),
-      [a, b] = [m(z0), m(z1)],
-      t = THREE.ShapeUtils.triangulateShape(
-        p.map(([x, y]) => new THREE.Vector2(x, y)),
-        [],
-      ),
-      putar = THREE.ShapeUtils.isClockWise(p.map(([x, y]) => new THREE.Vector2(x, y))) ? -1 : 1;
-    for (const q of t) {
-      this.k.poli(
-        zon,
-        warna,
-        q.map((i) => a[i]),
-        V(0, 0, Math.sign(z0 - z1)),
-      );
-      this.k.poli(
-        zon,
-        warna,
-        q.map((i) => b[i]),
-        V(0, 0, Math.sign(z1 - z0)),
-      );
-    }
-    p.forEach((_, i) => {
-      const j = (i + 1) % p.length,
-        n = V(p[j][1] - p[i][1], p[i][0] - p[j][0], 0).multiplyScalar(putar);
-      if (n.length() > 1e-6) this.k.poli(zon, warna, [a[i], a[j], b[j], b[i]], n.normalize());
-    });
   }
   /** Titik pada muka hadapan atau belakang badan, untuk meletakkan bibir dan pemecah angin. */
   hujung(x: number, z: number, y: number) {

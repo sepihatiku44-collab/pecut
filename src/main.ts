@@ -3,8 +3,9 @@ import { sound } from './bunyi.ts';
 import { finish, kiraan, pause, revive, start, toMenu } from './jalan/aliran.ts';
 import { coins, gifts } from './jalan/barang.ts';
 import { bos } from './jalan/bos.ts';
-import { boost, move, reset, step } from './jalan/peraturan.ts';
+import { boost, die, move, reset, step } from './jalan/peraturan.ts';
 import { BLOCK, FLEET, pool, spawnWorks } from './jalan/trafik.ts';
+import { rosakkan } from './kereta/rosak.ts';
 import { CARS } from './kereta/senarai.ts';
 import { garageCars, seat } from './kereta/pemain.ts';
 import { THEMES, now, toll } from './paparan/dunia.ts';
@@ -18,6 +19,10 @@ import { browse } from './ui/garaj.ts';
 import { harian, statusHarian } from './ui/harian.ts';
 import { papan } from './ui/panel.ts';
 import './ui/kawalan.ts';
+import './ui/mod.ts';
+import './ui/bengkel.ts';
+import { kad } from './ui/kongsi.ts';
+import { tiketPusingan } from './ui/papan.ts';
 import { hud } from './ui/skrin.ts';
 import { grafik, guna } from './ui/tetapan.ts';
 
@@ -69,6 +74,7 @@ papar.viewing = CARS[save.car] && save.cars.includes(save.car) ? save.car : 0;
 seat(papar.viewing);
 reset();
 toMenu();
+tiketPusingan();
 draw(0.05);
 papar.last = performance.now();
 window.ready = true;
@@ -94,6 +100,11 @@ const dbg = {
   finish,
   hud,
   papan,
+  kad,
+  papar,
+  toMenu,
+  die,
+  rosakkan,
   now,
   coins,
   CARS,

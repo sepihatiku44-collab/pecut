@@ -23,6 +23,8 @@ export interface SpecKereta {
   /** Bentuk badan dalam rupa.ts. Pulse dibina oleh hyper.ts. */
   badan: NamaRupa | 'hyper';
   rim: Rim;
+  /** Kebolehan khas dan ayat yang menerangkannya di garaj. */
+  khas: [Kebolehan, string];
 }
 export type NamaRupa =
   'coupe' | 'otot' | 'enjinTengah' | 'sedanLumba' | 'gt' | 'elektrik' | 'trek' | 'baji' | 'naga' | 'retro' | 'hiper' | 'hatch';
@@ -144,10 +146,27 @@ export interface Syiling {
   z: number;
   got: number;
 }
+/** Kebolehan khas kereta. Kesannya ada di tempat khas() dipanggil. */
+export type Kebolehan =
+  | 'mula'
+  | 'padu'
+  | 'magnet'
+  | 'tahan'
+  | 'perisai'
+  | 'cas'
+  | 'nyaris'
+  | 'combo'
+  | 'api'
+  | 'hadiah'
+  | 'hantu'
+  | 'syiling'
+  | 'pulih';
 export type JenisKuasa = 'magnet' | 'shield' | 'dbl' | 'slow';
 
 // ---------------------------------------------------------------- keadaan
 export type Mod = 'menu' | 'play' | 'dead' | 'over' | 'pause' | 'count';
+/** biasa = tanpa had, harian = cabaran harian, masa = Time Attack. */
+export type JenisPusingan = 'biasa' | 'harian' | 'masa';
 export type KeadaanPolis = 'off' | 'call' | 'enter' | 'hunt' | 'ram';
 export type KeadaanBos = 'off' | 'call' | 'enter' | 'fight' | 'mati';
 
@@ -178,7 +197,9 @@ export interface Tetapan {
   big: boolean;
   left: boolean;
   shake: boolean;
+  getar: boolean;
 }
+export type JenisAlat = 'rim' | 'sayap' | 'jalur';
 export interface Simpanan {
   coins: number;
   best: number;
@@ -192,4 +213,12 @@ export interface Simpanan {
   nama?: string;
   misi?: { hari: string; senarai: Misi[] } | null;
   masuk?: { hari: string; kali: number };
+  /** Rekod Time Attack, dan skor terbaik cabaran harian pada hari itu. */
+  bestMasa: number;
+  cabaran?: { hari: string; skor: number };
+  /** Alat ganti yang dipasang dan yang sudah dibeli. */
+  alat: Record<JenisAlat, number>;
+  milik: Record<JenisAlat, number[]>;
+  /** Tutorial sudah selesai. */
+  tutor?: boolean;
 }

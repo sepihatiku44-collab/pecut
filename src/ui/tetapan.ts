@@ -5,6 +5,7 @@ import { rainGeo } from '../paparan/dunia.ts';
 import { nosLight } from '../paparan/kesan.ts';
 import { buangNeon } from '../paparan/neon.ts';
 import { renderer, resize } from '../paparan/pemapar.ts';
+import { adaGetar } from '../teras/getar.ts';
 import type { NamaMutu } from '../teras/jenis.ts';
 import { MUTU, papar } from '../teras/keadaan.ts';
 import { save, store } from '../teras/simpanan.ts';
@@ -31,7 +32,7 @@ const tetapan = () => {
   const S = save.set,
     gelang = (k: 'music' | 'fx', n: string) =>
       `<label class="tetap"><span>${n}</span><output>${S[k]}%</output><input type="range" min="0" max="100" step="5" value="${S[k]}" data-k="${k}"></label>`,
-    suis = (k: 'sound' | 'big' | 'left' | 'shake', n: string, v: boolean) =>
+    suis = (k: 'sound' | 'big' | 'left' | 'shake' | 'getar', n: string, v: boolean) =>
       `<label class="tetap suis"><span>${n}</span><input type="checkbox" role="switch" data-k="${k}" ${v ? 'checked' : ''}></label>`;
   const pilih = () =>
     `<div class="tetap mutu" role="group" aria-label="Graphics quality"><span>Graphics</span><div>${Object.keys(MUTU)
@@ -45,7 +46,8 @@ const tetapan = () => {
       gelang('fx', 'Sound effects') +
       suis('big', 'Larger text', S.big) +
       suis('left', 'Nitro button on the left', S.left) +
-      suis('shake', 'Screen shake', S.shake),
+      suis('shake', 'Screen shake', S.shake) +
+      (adaGetar ? suis('getar', 'Vibration', S.getar) : ''),
   );
   $('pB').onclick = (e) => {
     const b = dekat(e, '[data-q]');

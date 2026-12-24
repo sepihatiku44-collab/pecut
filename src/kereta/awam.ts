@@ -2,10 +2,37 @@
 import * as THREE from 'three';
 import type { Geo } from '../teras/jenis.ts';
 import { HITAM, LAMPU, MERAH, cerminSisi, gelap, kabin, plat } from './bahagian.ts';
-import { Badan } from './poligon.ts';
+import { Badan, type Bongkah } from './poligon.ts';
 import { sedanBiasa, vanBiasa } from './rangka.ts';
 
 const KELABU = '#24272c';
+/** Tayar ringkas: dua belas segi, rim rata dengan lima jejari. Muka luarnya di z1. */
+export function tayar(b: Bongkah, x: number, R: number, w: number, z1: number, warna = '#9ba1a9') {
+  const gelang = (q: number, z: number, m = 12) =>
+      Array.from(
+        { length: m },
+        (_, i) => new THREE.Vector3(x + Math.cos((i / m) * 6.2832) * q, R + Math.sin((i / m) * 6.2832) * q, z),
+      ),
+    [luar, dalam, rim] = [gelang(R, z1), gelang(R, z1 - w), gelang(R * 0.66, z1 + 0.006)],
+    sisi = new THREE.Vector3(0, 0, 1);
+  b.k.poli('mix', '#17181a', luar, sisi);
+  b.k.poli('mix', warna, rim, sisi);
+  for (let i = 0; i < 12; i++) {
+    const j = (i + 1) % 12,
+      n = luar[i]
+        .clone()
+        .add(luar[j])
+        .multiplyScalar(0.5)
+        .sub(new THREE.Vector3(x, R, z1))
+        .normalize();
+    b.k.poli('mix', '#17181a', [luar[i], luar[j], dalam[j], dalam[i]], n);
+  }
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * 6.2832 + 0.3,
+      p = (q: number, d: number) => new THREE.Vector3(x + Math.cos(a + d) * q, R + Math.sin(a + d) * q, z1 + 0.011);
+    b.k.poli('mix', '#22252a', [p(R * 0.2, -0.3), p(R * 0.56, -0.38), p(R * 0.56, 0.38), p(R * 0.2, 0.3)], sisi);
+  }
+}
 const siap: Partial<Record<'sedan' | 'van', Badan>> = {};
 /** Bina sedan atau van. hias boleh menampal jalur pada badan sebelum ia dicantum. Hadapan ialah -z. */
 export function kenderaanAwam(jenis: 'sedan' | 'van', cat: string, hias?: (b: Badan) => void): Geo {
@@ -124,34 +151,7 @@ function bina(jenis: 'sedan' | 'van', hias?: (b: Badan) => void): Badan {
     KELABU,
   );
   hias?.(b);
-  // tayar ringkas: sepuluh segi, rim rata dengan lima jejari
-  for (const [x, R, w] of [r.depan, r.belakang]) {
-    const z1 = b.f.lebar(x),
-      gelang = (q: number, z: number, m = 12) =>
-        Array.from(
-          { length: m },
-          (_, i) => new THREE.Vector3(x + Math.cos((i / m) * 6.2832) * q, R + Math.sin((i / m) * 6.2832) * q, z),
-        ),
-      [luar, dalam, rim] = [gelang(R, z1), gelang(R, z1 - w), gelang(R * 0.66, z1 + 0.006)],
-      sisi = new THREE.Vector3(0, 0, 1);
-    b.k.poli('mix', '#17181a', luar, sisi);
-    b.k.poli('mix', '#9ba1a9', rim, sisi);
-    for (let i = 0; i < 12; i++) {
-      const j = (i + 1) % 12,
-        n = luar[i]
-          .clone()
-          .add(luar[j])
-          .multiplyScalar(0.5)
-          .sub(new THREE.Vector3(x, R, z1))
-          .normalize();
-      b.k.poli('mix', '#17181a', [luar[i], luar[j], dalam[j], dalam[i]], n);
-    }
-    for (let i = 0; i < 5; i++) {
-      const a = (i / 5) * 6.2832 + 0.3,
-        p = (q: number, d: number) => new THREE.Vector3(x + Math.cos(a + d) * q, R + Math.sin(a + d) * q, z1 + 0.011);
-      b.k.poli('mix', '#22252a', [p(R * 0.2, -0.3), p(R * 0.56, -0.38), p(R * 0.56, 0.38), p(R * 0.2, 0.3)], sisi);
-    }
-  }
+  for (const [x, R, w] of [r.depan, r.belakang]) tayar(b, x, R, w, b.f.lebar(x));
   b.k.cermin();
   return b;
 }

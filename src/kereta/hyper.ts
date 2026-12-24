@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import type { Geo, Kereta, SpecKereta, Titik } from '../teras/jenis.ts';
 import { V, clamp, lerp } from '../teras/util.ts';
 import { ZON, type Zon, bekasKosong, glowMat, mixMat, tinted, wheelMat } from './bina.ts';
+import { RIM } from '../teras/alat.ts';
 import { rodaPoligon } from './roda.ts';
 
 const SIAN = '#22e4ff',
@@ -154,7 +155,8 @@ function muka(
 }
 const KELUAR = (x: number, y: number, z: number) => [x * 0.2, y - 0.35, z];
 
-export function buildHyper(D: SpecKereta): Kereta {
+/** Pulse mengekalkan sayap dan jalurnya; hanya rim boleh ditukar. */
+export function buildHyper(D: SpecKereta, rim = 0): Kereta {
   const car = new THREE.Group(),
     wheels: THREE.Group[] = [],
     paint = new THREE.MeshPhysicalMaterial({
@@ -705,7 +707,7 @@ export function buildHyper(D: SpecKereta): Kereta {
   }
 
   RODA.forEach((q, i) => {
-    const geo = rodaPoligon(q.r, q.w, D.rim);
+    const geo = rodaPoligon(q.r, q.w, RIM[rim]?.rim ?? D.rim);
     for (const s of [1, -1]) {
       const g = new THREE.Group(),
         spin = new THREE.Mesh(geo, wheelMat);

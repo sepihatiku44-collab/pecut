@@ -197,6 +197,7 @@ export const sayap = (
   w: number,
   { tiang = 0.42, warna = KARBON, hujung = 'mix' as 'mix' | 'paint', kail = 1.0, tapak = 0.02 } = {},
 ) => {
+  if (b.tanpa.sayap) return;
   const p: Titik[] = [
     [x + 0.17, y],
     [x + 0.08, y + 0.03],
@@ -248,6 +249,7 @@ export const jalurCat = (
   warna = '#f4f1ea',
   { bonet = true, muka = true, bumbung = true, ekor = true } = {},
 ) => {
+  if (b.tanpa.jalur) return;
   const { muncung, ekor: hujung, cerminD, cerminB } = b.r,
     petak = (x0: number, x1: number) =>
       b.tampal(
@@ -344,6 +346,7 @@ export const sirip = (b: Badan, x0: number, x1: number, y: number, zon: 'paint' 
   );
 /** Bibir terpesong ke atas di hujung but. */
 export const ekorItik = (b: Badan, h: number, zon: 'paint' | 'mix' = 'paint', panjang = 0.24) => {
+  if (b.tanpa.sayap) return;
   const r = b.r,
     w = b.f.relZ(r.ekor),
     z = [0, 0.55, 0.9, 1.22].map((t) => Math.min(t * w, b.f.lebar(r.ekor) - 0.06)),

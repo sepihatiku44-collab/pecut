@@ -1,14 +1,35 @@
 // Bina kereta pemain daripada kerangka poligon (rupa.ts), kemudian pasang roda.
 import * as THREE from 'three';
-import type { Kereta, SpecKereta } from '../teras/jenis.ts';
+import { JALUR, RIM } from '../teras/alat.ts';
+import type { JenisAlat, Kereta, SpecKereta } from '../teras/jenis.ts';
 import { V } from '../teras/util.ts';
-import { kabin } from './bahagian.ts';
+import { ekorItik, jalurCat, kabin, sayap } from './bahagian.ts';
 import { glowMat, mixMat, wheelMat } from './bina.ts';
 import { Badan } from './poligon.ts';
 import { rodaPoligon } from './roda.ts';
 import { RUPA } from './rupa.ts';
 
-export function buildPoligon(D: SpecKereta): Kereta {
+export type Alat = Record<JenisAlat, number>;
+
+/** Sayap dan jalur yang dipasang pemain, menggantikan yang asal. */
+function pasangAlat(b: Badan, alat: Alat) {
+  const r = b.r;
+  b.tanpa.sayap = b.tanpa.jalur = false;
+  const x = r.ekor + 0.15,
+    y = b.f.atas(r.ekor),
+    w = b.f.lebar(r.ekor) * 0.93;
+  if (alat.sayap === 2) ekorItik(b, 0.09);
+  if (alat.sayap >= 3) sayap(b, x, y + 0.27, w, { hujung: 'paint' });
+  if (alat.sayap === 4) sayap(b, x - 0.1, y + 0.42, w, { kail: 0.7, tapak: -0.2 });
+  const { gaya, warna } = JALUR[alat.jalur] ?? JALUR[0];
+  if (gaya === 'kembar') jalurCat(b, 0.09, 0.28, warna);
+  if (gaya === 'tengah') jalurCat(b, 0, 0.16, warna);
+  if (gaya === 'sisi') {
+    const [a, c] = [r.belakang[0] + r.belakang[1] + 0.1, r.depan[0] - r.depan[1] - 0.1];
+    b.tampal('sisi', 'mix', warna!, [[a, 0.5], [c, 0.34], [c, 0.4], [a, 0.62]], 0.012); // prettier-ignore
+  }
+}
+export function buildPoligon(D: SpecKereta, alat: Alat = { rim: 0, sayap: 0, jalur: 0 }): Kereta {
   const car = new THREE.Group(),
     wheels: THREE.Group[] = [],
     { rupa: r, hias } = RUPA[D.badan as keyof typeof RUPA],
@@ -22,7 +43,10 @@ export function buildPoligon(D: SpecKereta): Kereta {
     }),
     glass = new THREE.MeshPhysicalMaterial({ color: '#0b1014', roughness: 0.2, envMapIntensity: 0.6 });
   kabin(b, r);
+  b.tanpa.sayap = alat.sayap > 0;
+  b.tanpa.jalur = alat.jalur > 0;
   hias(b, D);
+  pasangAlat(b, alat);
   // angkup brek
   for (const [x, R, w] of [r.depan, r.belakang]) {
     const z = b.f.lebar(x) - w * 0.5;
@@ -57,7 +81,7 @@ export function buildPoligon(D: SpecKereta): Kereta {
     car.add(o);
   }
   for (const [x, R, w] of [r.depan, r.belakang]) {
-    const geo = rodaPoligon(R, w, D.rim);
+    const geo = rodaPoligon(R, w, RIM[alat.rim]?.rim ?? D.rim);
     for (const s of [1, -1]) {
       const g = new THREE.Group(),
         spin = new THREE.Mesh(geo, wheelMat);
