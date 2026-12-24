@@ -40,14 +40,11 @@ Ini memerlukan **Settings > Pages > Source: GitHub Actions**.
 
 ## Papan skor
 
-Papan skor dimatikan sehingga `src/teras/config.ts` diisi. Untuk menghidupkannya:
+Papan skor menggunakan [Supabase](https://supabase.com). Jadual dan fungsinya ada dalam `supabase/papan-skor.sql`, dan alamatnya dalam `src/teras/config.ts`. Kosongkan `url` di situ untuk mematikan papan skor.
 
-1. Buat projek baharu di [Firebase Console](https://console.firebase.google.com). Jangan kongsi dengan projek lain, kerana peraturan di bawah menggantikan peraturan pangkalan data projek itu.
-2. **Authentication > Sign-in method**: hidupkan **Anonymous**.
-3. **Realtime Database**: cipta pangkalan data, kemudian tampal isi `firebase-rules.json` dalam tab **Rules** dan terbitkan.
-4. **Project settings**: daftar aplikasi web, kemudian salin `databaseURL` dan `apiKey` ke dalam `src/teras/config.ts`.
-
-Setiap pemain hanya boleh menulis skor sendiri. Skor masih dikira dalam pelayar, jadi pemain yang mahir boleh menghantar skor palsu; padam rekod sebegitu melalui Firebase Console.
+- Pemain tidak perlu log masuk. Setiap pelayar menyimpan satu kunci rawak, dan hanya kunci itu boleh mengubah rekodnya.
+- Jadual `speed_skor` tidak boleh dibaca atau ditulis terus. Game hanya boleh memanggil `speed_hantar` dan `speed_teratas`.
+- Skor dikira dalam pelayar, jadi pemain yang mahir masih boleh menghantar skor palsu. Padam rekod sebegitu dalam **Table Editor > speed_skor**.
 
 ## Struktur
 

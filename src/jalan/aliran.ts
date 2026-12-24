@@ -11,7 +11,7 @@ import { save, store } from '../teras/simpanan.ts';
 import { $, LANE, atur, clamp, num } from '../teras/util.ts';
 import { garage } from '../ui/garaj.ts';
 import { tawarHarian } from '../ui/harian.ts';
-import { adaPapan, hantarSkor } from '../ui/papan.ts';
+import { segerak } from '../ui/papan.ts';
 import { show, toast } from '../ui/skrin.ts';
 
 export function start() {
@@ -47,7 +47,7 @@ export function finish() {
     .join('');
   $('revive').hidden = trial || G.revived || save.coins < HARGA;
   $('revive').innerHTML = `Continue <i class="dot"></i>${HARGA}`;
-  if (adaPapan && best && save.nama) hantarSkor(save.nama, save.best, CARS[papar.viewing].name).catch(() => {});
+  void segerak(save.nama, save.best, CARS[papar.viewing].name);
   show('over');
 }
 /** Sambung pusingan sekali sahaja dengan membayar syiling. */
