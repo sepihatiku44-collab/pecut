@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import type { Geo, Kereta, SpecKereta, Titik } from '../teras/jenis.ts';
 import { V, clamp, lerp } from '../teras/util.ts';
-import { type Bahagian, ZON, type Zon, bekasKosong, glowMat, mixMat, tinted, wheelMat } from './bina.ts';
+import { ZON, type Zon, bekasKosong, glowMat, mixMat, tinted, wheelMat } from './bina.ts';
+import { rodaPoligon } from './roda.ts';
 
 const SIAN = '#22e4ff',
   MERAH = '#ff1c34',
@@ -66,6 +67,37 @@ function P(x: number, k: number, naik = 0) {
   );
   return V(x, y + naik, (z + naik * clamp(k - 2.6, 0, 2) * 0.6) * s);
 }
+// jaringan badan: keratan x (rapat di sekitar gerbang roda) dan 25 titik keliling
+const xs = [
+  ...new Set([
+    ...Array.from({ length: 15 }, (_, i) => lerp(-2.2, 2.3, i / 14)),
+    ...RODA.flatMap((q) => Array.from({ length: 9 }, (_, i) => q.x - Math.cos((i / 8) * Math.PI) * (q.r + 0.0599))),
+  ]),
+]
+  .sort((a, b) => a - b)
+  .filter((x, i, l) => !i || x - l[i - 1] > 0.02);
+const NOD = xs.map((x) => Array.from({ length: 25 }, (_, j) => P(x, j / 2 - 6)));
+/** Titik pada segi tiga badan yang sebenar, dinaikkan sedikit dari permukaannya. */
+function PK(x: number, k: number, naik = 0) {
+  let i = 0;
+  while (i < xs.length - 2 && x > xs[i + 1]) i++;
+  const v = clamp((k + 6) * 2, 0, 24),
+    j = Math.min(23, Math.floor(v)),
+    a = clamp((x - xs[i]) / (xs[i + 1] - xs[i]), 0, 1),
+    b = v - j,
+    [p, q, r, t] = [NOD[i][j], NOD[i + 1][j], NOD[i][j + 1], NOD[i + 1][j + 1]],
+    n = t.clone().sub(p).cross(q.clone().sub(r)).normalize(),
+    o =
+      a + b < 1
+        ? p.clone().addScaledVector(q.clone().sub(p), a).addScaledVector(r.clone().sub(p), b)
+        : t
+            .clone()
+            .addScaledVector(r.clone().sub(t), 1 - a)
+            .addScaledVector(q.clone().sub(t), 1 - b);
+  if (n.x * p.x * 0.2 + n.y * (p.y - 0.35) + n.z * p.z < 0) n.negate();
+  return { o: o.addScaledVector(n, naik), n };
+}
+const KASAR = 0.4;
 /** Permukaan daripada fungsi f(a, b), a dan b 0..1; muka dihadapkan ke arah luar. */
 function muka(
   f: (a: number, b: number) => THREE.Vector3,
@@ -73,6 +105,9 @@ function muka(
   m: number,
   luar: (x: number, y: number, z: number) => number[],
 ) {
+  // petak besar: poligonnya memang untuk dilihat
+  if (n > 2) n = Math.max(2, Math.round(n * KASAR));
+  if (m > 2) m = Math.max(2, Math.round(m * KASAR));
   const g = new THREE.BufferGeometry(),
     p: number[] = [],
     t: number[] = [];
@@ -95,10 +130,27 @@ function muka(
   }
   if (s < 0) {
     for (let i = 0; i < t.length; i += 3) [t[i], t[i + 1]] = [t[i + 1], t[i]];
-    g.setIndex(t);
-    g.computeVertexNormals();
   }
-  return g;
+  // setiap petak mendapat satu arah cahaya sendiri
+  const pos: number[] = [],
+    nor: number[] = [],
+    v = (i: number) => new THREE.Vector3().fromArray(p, i * 3);
+  for (let i = 0; i < t.length; i += 6) {
+    const u = t.slice(i, i + 6),
+      [a, b, c, , , d] = u.map(v),
+      e = new THREE.Vector3()
+        .crossVectors(b.sub(a), c.sub(a))
+        .add(new THREE.Vector3().crossVectors(v(u[4]).sub(v(u[3])), d.sub(v(u[3]))))
+        .normalize();
+    for (const j of u) {
+      pos.push(p[j * 3], p[j * 3 + 1], p[j * 3 + 2]);
+      nor.push(e.x, e.y, e.z);
+    }
+  }
+  const h = new THREE.BufferGeometry();
+  h.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  h.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  return h;
 }
 const KELUAR = (x: number, y: number, z: number) => [x * 0.2, y - 0.35, z];
 
@@ -125,22 +177,72 @@ export function buildHyper(D: SpecKereta): Kereta {
     c: string | undefined,
     naik = 0.014,
     n = 18,
-    m = 8,
   ) => {
+    // jalur [x, k] dipotong pada garisan jaringan badan, jadi setiap keping terletak rata di atas satu segi
+    const pos: number[] = [],
+      nor: number[] = [],
+      satah: [number, number, number][] = [];
+    for (const x of xs) satah.push([1, 0, x]);
+    for (let q = -12; q <= 12; q++) satah.push([0, 1, q / 2]);
     for (const s of [-1, 1])
-      add(
-        k,
-        muka(
-          (a: number, b: number) => {
-            const x = lerp(x0, x1, a);
-            return P(x, s * lerp(dalam(a), luar(a), b), naik);
-          },
-          n,
-          m,
-          KELUAR,
-        ),
-        c,
-      );
+      for (let i = 0; i < n; i++) {
+        const [a0, a1] = [i / n, (i + 1) / n],
+          t = (a: number, luaran: boolean): Titik => [lerp(x0, x1, a), s * (luaran ? luar(a) : dalam(a))];
+        let keping: Titik[][] = [[t(a0, false), t(a1, false), t(a1, true), t(a0, true)]];
+        const belah = (f: (p: Titik) => number) => {
+          keping = keping.flatMap((p) => {
+            const d = p.map(f);
+            if (d.every((q) => q > -1e-6) || d.every((q) => q < 1e-6)) return [p];
+            return [1, -1].map((arah) =>
+              p.flatMap((v, j): Titik[] => {
+                const w = (j + 1) % p.length,
+                  o: Titik[] = d[j] * arah >= 0 ? [v] : [];
+                if (d[j] * d[w] < 0) {
+                  const u = d[j] / (d[j] - d[w]);
+                  o.push([lerp(v[0], p[w][0], u), lerp(v[1], p[w][1], u)]);
+                }
+                return o;
+              }),
+            );
+          });
+        };
+        for (const [u, v, c] of satah) belah((p) => u * p[0] + v * p[1] - c);
+        // pepenjuru yang membahagi setiap petak kepada dua segi tiga
+        keping = keping.flatMap((p) => {
+          const cx = p.reduce((q, v) => q + v[0], 0) / p.length,
+            ck = p.reduce((q, v) => q + v[1], 0) / p.length;
+          let i = 0;
+          while (i < xs.length - 2 && cx > xs[i + 1]) i++;
+          const j = Math.floor((ck + 6) * 2);
+          keping = [p];
+          belah((v) => (v[0] - xs[i]) / (xs[i + 1] - xs[i]) + ((v[1] + 6) * 2 - j) - 1);
+          return keping;
+        });
+        for (const p of keping) {
+          if (p.length < 3) continue;
+          const cx = p.reduce((q, v) => q + v[0], 0) / p.length,
+            ck = p.reduce((q, v) => q + v[1], 0) / p.length,
+            { n: arah } = PK(cx, ck),
+            // tarik sedikit ke pusat supaya titik di tepi memilih segi yang betul
+            v = p.map(([x, k]) => PK(lerp(x, cx, 1e-4), lerp(k, ck, 1e-4)).o.addScaledVector(arah, naik));
+          for (let q = 1; q < v.length - 1; q++) {
+            const balik =
+              v[q]
+                .clone()
+                .sub(v[0])
+                .cross(v[q + 1].clone().sub(v[0]))
+                .dot(arah) < 0;
+            for (const w of balik ? [v[0], v[q + 1], v[q]] : [v[0], v[q], v[q + 1]]) {
+              pos.push(w.x, w.y, w.z);
+              nor.push(arah.x, arah.y, arah.z);
+            }
+          }
+        }
+      }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    add(k, g, c);
   };
   const tiub = (k: Zon, pts: THREE.Vector3[], r: number, c: string, licin = 24) =>
     add(k, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.05), licin, r, 5), c);
@@ -148,9 +250,18 @@ export function buildHyper(D: SpecKereta): Kereta {
     for (const s of [-1, 1])
       tiub(
         'glow',
-        pts.map(([x, k]) => P(x, s * k, naik)),
+        pts.flatMap(([x, k], i) =>
+          (i ? [0.2, 0.4, 0.6, 0.8, 1] : [1]).map((t) => {
+            const [a, b] = i ? [lerp(pts[i - 1][0], x, t), s * lerp(pts[i - 1][1], k, t)] : [x, s * k];
+            // naik mengikut lengkung licin, supaya garis tidak bergerigi di sempadan segi
+            return PK(a, b)
+              .o.add(P(a, b, naik * 1.2))
+              .sub(P(a, b));
+          }),
+        ),
         r,
         c,
+        pts.length * 6,
       );
   };
   const kotak = (w: number, h: number, d: number, x: number, y: number, z: number, c: string, rz = 0, ry = 0, k: Zon = 'mix') => {
@@ -183,16 +294,10 @@ export function buildHyper(D: SpecKereta): Kereta {
     add('mix', g, c);
   };
 
-  // badan karbon, dengan keratan rapat di sekitar gerbang roda
-  const xs = [
-    ...new Set([
-      ...Array.from({ length: 41 }, (_, i) => lerp(-2.2, 2.3, i / 40)),
-      ...RODA.flatMap((q) => Array.from({ length: 17 }, (_, i) => q.x - Math.cos((i / 16) * Math.PI) * (q.r + 0.0599))),
-    ]),
-  ].sort((a, b) => a - b);
+  // badan karbon
   add(
     'mix',
-    muka((a, b) => P(xs[Math.round(a * (xs.length - 1))], lerp(-6, 6, b)), xs.length - 1, 60, KELUAR),
+    muka((a, b) => P(xs[Math.round(a * (xs.length - 1))], lerp(-6, 6, b)), (xs.length - 1) / KASAR, 24 / KASAR, KELUAR),
     KARBON,
   );
   for (const [x, arah] of [
@@ -226,7 +331,6 @@ export function buildHyper(D: SpecKereta): Kereta {
     undefined,
     0.014,
     30,
-    12,
   );
   panel(
     'paint',
@@ -237,7 +341,6 @@ export function buildHyper(D: SpecKereta): Kereta {
     undefined,
     0.014,
     30,
-    12,
   );
   panel(
     'paint',
@@ -248,7 +351,6 @@ export function buildHyper(D: SpecKereta): Kereta {
     undefined,
     0.012,
     12,
-    3,
   ); // bilah biru di pinggang
   // jalur perak dan sirip pengudaraan
   panel(
@@ -260,7 +362,6 @@ export function buildHyper(D: SpecKereta): Kereta {
     PERAK,
     0.016,
     14,
-    2,
   );
   panel(
     'mix',
@@ -271,7 +372,6 @@ export function buildHyper(D: SpecKereta): Kereta {
     PERAK,
     0.016,
     14,
-    2,
   );
   for (const s of [-1, 1]) {
     for (let i = 0; i < 4; i++) {
@@ -368,7 +468,6 @@ export function buildHyper(D: SpecKereta): Kereta {
     GELAP,
     0.024,
     12,
-    6,
   );
   garis(
     [
@@ -605,42 +704,12 @@ export function buildHyper(D: SpecKereta): Kereta {
     );
   }
 
-  // roda: sepuluh bilah halus dengan gelang sian
   RODA.forEach((q, i) => {
-    const l: Bahagian[] = [],
-      put = (g: Geo, c: string) => l.push([g, { color: new THREE.Color(c) }, asal]),
-      h = q.w / 2,
-      rim = q.r - 0.07;
-    put(
-      new THREE.LatheGeometry(
-        [
-          [rim - 0.02, -h],
-          [q.r - 0.02, -h],
-          [q.r, -h + 0.03],
-          [q.r, h - 0.03],
-          [q.r - 0.02, h],
-          [rim, h],
-          [rim - 0.015, h - 0.03],
-        ].map(([a, b]) => new THREE.Vector2(a, b)),
-        30,
-      ).rotateX(Math.PI / 2),
-      '#141517',
-    );
-    put(new THREE.CylinderGeometry(rim, rim, 0.02, 26).rotateX(Math.PI / 2).translate(0, 0, h - 0.09), GELAP);
-    put(new THREE.TorusGeometry(rim - 0.008, 0.009, 5, 30).translate(0, 0, h - 0.012), SIAN);
-    for (let n = 0; n < 10; n++)
-      put(
-        new THREE.BoxGeometry(rim - 0.03, 0.03, 0.03)
-          .translate((rim + 0.03) / 2, 0, h - 0.05)
-          .rotateZ((n / 10) * Math.PI * 2 + (n % 2 ? 0.13 : 0)),
-        '#8d949e',
-      );
-    put(new THREE.CylinderGeometry(0.05, 0.06, 0.05, 8).rotateX(Math.PI / 2).translate(0, 0, h - 0.04), PERAK);
-    const geo = tinted(l, new THREE.Group());
+    const geo = rodaPoligon(q.r, q.w, D.rim);
     for (const s of [1, -1]) {
       const g = new THREE.Group(),
         spin = new THREE.Mesh(geo, wheelMat);
-      g.position.set(q.x, q.r, s * (lebar(q.x) - h + 0.005));
+      g.position.set(q.x, q.r, s * (lebar(q.x) - q.w / 2 + 0.005));
       if (s < 0) g.rotation.y = Math.PI;
       g.add(spin);
       g.userData = { spin, side: s, front: !i };
@@ -657,5 +726,5 @@ export function buildHyper(D: SpecKereta): Kereta {
     car.add(m);
   }
   car.rotation.y = Math.PI / 2;
-  return { car, wheels, paint, shell: paint, pipes: D.pipes.map(([y, z, q]) => [z, y, 2.38, q]) };
+  return { car, wheels, paint, pipes: D.pipes.map(([y, z, q]) => [z, y, 2.38, q]) };
 }

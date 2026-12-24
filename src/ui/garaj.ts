@@ -96,10 +96,7 @@ $('paints').onclick = (e) => {
     if (
       !sahkan('cat' + i, () => {
         label('Buy?');
-        if (PAINT[i][1]) {
-          kereta().paint.color.set(PAINT[i][1]);
-          kereta().shell.color.set(PAINT[i][1]);
-        }
+        if (PAINT[i][1]) kereta().paint.color.set(PAINT[i][1]);
       })
     )
       return;

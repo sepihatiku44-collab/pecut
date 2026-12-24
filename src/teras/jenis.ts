@@ -20,38 +20,68 @@ export interface SpecKereta {
   nos: number;
   /** Kedudukan ekzos: [tinggi, sisi, saiz]. */
   pipes: [number, number, number][];
-  /** Dibina oleh hatch.ts atau hyper.ts, bukan buildCar. */
-  hatch?: boolean;
-  hyper?: boolean;
+  /** Bentuk badan dalam rupa.ts. Pulse dibina oleh hyper.ts. */
+  badan: NamaRupa | 'hyper';
+  rim: Rim;
 }
-/** Bentuk yang hanya difahami oleh buildCar. */
-export interface SpecSuper extends SpecKereta {
-  sx: number;
-  sy: number;
-  sz: number;
-  nose: number;
-  tail: number;
-  dip: number;
-  ff: number;
-  fr: number;
-  hf: number;
-  hr: number;
-  tuck: number;
-  cab: number;
-  cabW: number;
-  roof: number;
-  lamp: 'tri' | 'blade' | 'stack' | 'claw' | 'ring' | 'slit';
-  vent: 'pair' | 'duct' | 'louvre' | 'none';
-  side: 'slash' | 'gill' | 'tunnel' | 'scoop';
-  rear: 'bar' | 'edge' | 'claw' | 'dash' | 'rings';
-  wing: 'gt' | 'lip' | 'low' | 'swan' | 'tail' | 'bi';
-  rim: [bilangan: number, pusing: number, tebal: number, kembar: boolean];
-  rimCol?: string;
-  band?: Titik;
-  dark?: number;
-  two?: number;
-  scoop?: number;
-  fin?: number;
+export type NamaRupa =
+  'coupe' | 'otot' | 'enjinTengah' | 'sedanLumba' | 'gt' | 'elektrik' | 'trek' | 'baji' | 'naga' | 'retro' | 'hiper' | 'hatch';
+export interface Rim {
+  /** Bilangan jejari dan separuh lebarnya di hab dan di tepi. */
+  n: number;
+  hab: number;
+  tepi: number;
+  /** Setiap jejari bercabang dua. */
+  kembar?: boolean;
+  /** Putaran jejari dari hab ke tepi, dalam radian. */
+  pusing?: number;
+  col?: string;
+  /** Warna bibir rim, jika berbeza. */
+  bibir?: string;
+}
+/** Titik [x, nilai]; nilai ketiga 1 menjadikannya bucu tajam. */
+export type Lengkung = [x: number, nilai: number, tajam?: 1][];
+export type Arah = 'sisi' | 'atas' | 'muka' | 'buntut';
+/** Kerangka badan poligon. Hadapan ialah +x, unit dalam meter. */
+export interface Rupa {
+  ekor: number;
+  muncung: number;
+  /** Tinggi lantai dari jalan. */
+  lantai: number;
+  /** Roda: kedudukan x, jejari dan lebar tayar. */
+  depan: [number, number, number];
+  belakang: [number, number, number];
+  /** Separuh lebar badan pada bahu. */
+  lebar: Lengkung;
+  /** Tinggi bahu, iaitu garis paling lebar. */
+  bahu: Lengkung;
+  /** Tinggi bawah tingkap dan puncak spatbor. */
+  birai: Lengkung;
+  /** Jarak birai ke dalam dari bahu. */
+  masuk: Lengkung;
+  /** Rel: tepi bonet, tiang A, tepi bumbung, tepi but. */
+  relY: Lengkung;
+  relZ: Lengkung;
+  /** Garis tengah dari muncung ke ekor. */
+  atas: Lengkung;
+  /** Dalam cekungan pintu. */
+  cekung: number;
+  /** Sapuan bucu bampar hadapan dan belakang. */
+  sapuD: number;
+  sapuB: number;
+  /** Profil muka: [tinggi, undur]. */
+  mukaD: Lengkung;
+  mukaB: Lengkung;
+  /** Warna bibir gerbang roda; kosong bermakna warna cat. */
+  bibir?: string;
+  /** Cermin depan: kaki di tengah, kaki di tepi, tepi atas. */
+  cerminD: [number, number, number];
+  /** Cermin belakang: tepi atas, kaki. */
+  cerminB?: [number, number];
+  /** Tiada paip ekzos dilukis. */
+  elektrik?: boolean;
+  /** Tingkap sisi dari belakang ke hadapan: [x0, x1]. */
+  tingkap: Titik[];
 }
 export interface RodaData {
   spin: Mesh;
@@ -63,7 +93,6 @@ export interface Kereta {
   car: Group;
   wheels: Group[];
   paint: MeshPhysicalMaterial;
-  shell: MeshPhysicalMaterial;
   pipes: Paip[];
 }
 export type CahayaPaip = Sprite & { userData: { on: boolean; r: number } };

@@ -12,10 +12,37 @@ import { catat } from '../teras/simpanan.ts';
 import { $, clamp, laneX, num } from '../teras/util.ts';
 import { toast } from '../ui/skrin.ts';
 
-const COPF = vehicle('sedan', '#f7f8fa', (b) => {
-  b.box(1.83, 0.24, 3.7, 0, 0.62, 0, '#1743a8');
-  b.box(1.2, 0.08, 0.34, 0, 1.52, -0.3, '#22222a');
-});
+const COPF = vehicle(
+  'sedan',
+  '#f7f8fa',
+  (b) => b.box(1.2, 0.09, 0.34, 0, 1.49, -0.1, '#22222a'),
+  (b) => {
+    b.tampal(
+      'sisi',
+      'mix',
+      '#1743a8',
+      [
+        [-1.95, 0.5],
+        [1.85, 0.5],
+        [1.85, 0.74],
+        [-1.95, 0.74],
+      ],
+      0.005,
+    );
+    b.tampal(
+      'atas',
+      'mix',
+      '#1743a8',
+      [
+        [1.2, 0],
+        [2.0, 0],
+        [2.0, 0.3],
+        [1.3, 0.42],
+      ],
+      0.005,
+    );
+  },
+);
 export const cop = new THREE.Group();
 const copCar = new THREE.Mesh(COPF.geo, carMat);
 export const copLamp = (
@@ -25,7 +52,7 @@ export const copLamp = (
   ] as const
 ).map(([c, x]) => {
   const m = new THREE.Mesh(
-    new THREE.BoxGeometry(0.46, 0.2, 0.3).translate(x, 1.65, -0.3),
+    new THREE.BoxGeometry(0.46, 0.2, 0.3).translate(x, 1.62, -0.1),
     bend(new THREE.MeshBasicMaterial({ color: c, toneMapped: false })),
   );
   return m;

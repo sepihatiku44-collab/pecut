@@ -59,7 +59,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </section>
 <style>
 #menu{padding:18px 18px calc(18px + env(safe-area-inset-bottom));align-items:center}
-#menu header{width:100%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+#menu header{width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;pointer-events:none}
 h1{margin:0;font-size:clamp(64px,21vw,104px);line-height:.8;text-shadow:0 4px 0 #24103a77}
 #menu .coins{margin-top:4px}#best{display:block;font:600 16px "Saira Condensed",system-ui;text-shadow:none}
 .dock{margin-top:auto;width:min(440px,100%);display:grid;gap:12px}
@@ -74,7 +74,7 @@ h1{font-size:clamp(50px,16vw,84px)!important}
 #pickcar{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;text-align:center;text-shadow:0 2px 0 #24103a,0 0 10px #24103a}#pickcar b{display:block;font-size:46px;line-height:.9}#pickcar button{height:56px;background:#24103acc;border-radius:8px;display:grid;place-items:center}#pickcar button i{width:15px;height:15px;border:solid #fff;border-width:4px 4px 0 0;transform:translateX(-3px) rotate(45deg)}#pickcar #prev i{transform:translateX(3px) rotate(-135deg)}
 #stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:15px;text-shadow:0 1px 3px #24103a}#stats i{display:block;height:7px;margin-top:3px;background:linear-gradient(90deg,var(--air) var(--w),#24103acc 0)}
 #menu .go{min-height:62px;font-size:30px;background:var(--sun);color:var(--ink);white-space:nowrap}#menu #buy{background:#fff;font-size:26px;padding:0 6px}#buy:disabled{opacity:.6}#ups button{min-height:66px!important;padding:6px!important}
-.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#menu .tabs button{margin:0;padding:0 10px}
+.tabs{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#menu .tabs button{margin:0;padding:0 10px}
 #pickcar #semua{height:auto;min-height:36px;background:none;display:inline-block;padding:0 12px;font-size:17px;text-decoration:underline;text-underline-offset:3px}#pickcar #semua span{white-space:nowrap}
 #tabs{display:grid;grid-template-columns:repeat(3,1fr);background:#24103acc;border-radius:8px;padding:4px;gap:4px}#tabs button{min-height:44px;border-radius:6px;background:none;font-size:18px}#tabs [aria-selected=true]{background:#fff;color:var(--ink)}
 #isi{height:94px;display:grid;align-items:center}#stats{font-size:17px!important}#stats i{height:9px!important}#paints button{font-size:15px!important;width:52px!important;height:70px!important}#paints .dot,#ups .dot{width:.7em;height:.7em;display:inline-block;margin:0 3px 0 0;border:0;vertical-align:-.04em;background:var(--sun);box-shadow:none}#paints span{white-space:nowrap}#paints .yakin span{background:var(--sun);color:var(--ink);text-shadow:none;border-radius:4px;padding:0 5px}
@@ -87,7 +87,7 @@ h1{font-size:clamp(50px,16vw,84px)!important}
 .besar #dist,.besar .speed,.besar #power,.besar #best,.besar .tabs,.besar #pB,.besar .card dl{zoom:1.15}.besar #stats{font-size:20px!important}.besar #tabs button{font-size:21px}.besar #paints button,.besar #ups em,.besar #ups small{font-size:17px!important}.besar #ups button,.besar #semua{font-size:19px!important}
 </style>
 <section id="menu" class="screen">
-  <header><div><h1>Speed</h1><div class="tabs"><button id="tetapan">Settings</button><button id="misi">Missions 0/3</button><button id="harian">Daily</button><button id="papan" hidden>Scores</button><button id="pasang" hidden>Install</button></div></div><div class="coins"><b><i class="dot"></i><span id="bank">0</span></b><span id="best"></span></div></header>
+  <header><h1>Speed</h1><div class="coins"><b><i class="dot"></i><span id="bank">0</span></b><span id="best"></span></div><div class="tabs"><button id="tetapan">Settings</button><button id="misi">Missions 0/3</button><button id="harian">Daily</button><button id="papan" hidden>Scores</button><button id="pasang" hidden>Install</button></div></header>
   <div class="dock"><div id="pickcar"><button id="prev" aria-label="Previous car"><i></i></button><div><b id="carName"></b><button id="semua"><span id="carNo"></span></button></div><button id="next" aria-label="Next car"><i></i></button></div><div id="tabs" role="tablist"><button role="tab" data-t="stats">Stats</button><button role="tab" data-t="paints">Paint</button><button role="tab" data-t="ups">Upgrades</button></div>
   <div id="isi"><div id="stats"></div><div id="paints" role="group" aria-label="Car colour" hidden></div><div id="ups" hidden></div></div><div class="row"><button class="go" id="buy" hidden></button><button class="go" id="play" disabled>Loading…</button></div></div>
 </section>

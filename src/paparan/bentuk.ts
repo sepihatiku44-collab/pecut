@@ -50,6 +50,8 @@ export function brush() {
       g.translate(x, y, z);
       return put(g, col);
     },
+    /** Tambah geometri yang sudah berwarna dan tidak berindeks. */
+    siap: (g: Geo) => parts.push(g),
     /** Kosong bermakna geometri tanpa bucu. */
     done: (): Geo => (parts.length ? mergeGeometries(parts) : new THREE.BufferGeometry()),
   };
