@@ -197,7 +197,7 @@ export function akaun(daftar = false, email = ''): void {
     `<p>Keep your cars, coins and records when you change phones. Playing without an account is fine too.</p>
 <form id="akBorang"><label for="akEmail">Email</label><input id="akEmail" type="email" required autocomplete="email" value="${esc(email)}">
 ${medanPw('akPw', daftar ? 'Password (at least 8 characters)' : 'Password', daftar)}
-<button class="go">${daftar ? 'Create account' : 'Log in'}</button></form>${daftar && !SMTP ? '<p>Keep your password safe. It cannot be reset.</p>' : ''}<p id="akStatus" role="status"></p>
+<button class="go">${daftar ? 'Create account' : 'Log in'}</button></form>${daftar && !SMTP ? '<p>Keep your password safe. Only the developer can reset it.</p>' : ''}<p id="akStatus" role="status"></p>
 <div class="row"><button data-a="tukar">${daftar ? 'I have an account' : 'Create account'}</button>${daftar || !SMTP ? '' : '<button data-a="lupa">Forgot password</button>'}</div>`,
   );
   const e = () => $<HTMLInputElement>('akEmail').value.trim();
@@ -237,7 +237,7 @@ function profil(sahkan: '' | 'padam' = ''): void {
     'Account',
     `<p>Logged in as <b>${esc(sesi.email)}</b></p><p>Progress is saved to your account automatically.</p><p id="akStatus" role="status"></p>
 <div class="row"><button data-a="kini">Save now</button><button data-a="keluar">Log out</button></div>
-<div class="row"><button data-a="padam">${sahkan ? 'Tap again to delete forever' : 'Delete account'}</button></div>`,
+<div class="row"><button data-a="pw">Change password</button><button data-a="padam">${sahkan ? 'Tap again to delete' : 'Delete account'}</button></div>`,
   );
   $('pB').onclick = (q) => {
     const a = dekat(q, '[data-a]')?.dataset.a;
@@ -246,6 +246,7 @@ function profil(sahkan: '' | 'padam' = ''): void {
         await samakan();
         tulis('Saved.');
       });
+    if (a === 'pw') return tukarPw();
     if (a === 'keluar')
       void buat(async () => {
         // kemajuan mesti selamat di akaun sebelum telefon dikosongkan untuk orang lain
@@ -264,6 +265,24 @@ function profil(sahkan: '' | 'padam' = ''): void {
         panel('Account deleted', '<p>Your account and online scores are gone. Your progress on this phone stays.</p>');
       });
     }
+  };
+}
+/** Password lama disahkan dahulu, supaya orang yang meminjam telefon tidak boleh menukarnya. */
+function tukarPw() {
+  panel(
+    'Change password',
+    `<form id="akBorang">${medanPw('akLama', 'Current password', false)}${medanPw('akPw', 'New password (at least 8 characters)', true)}<button class="go">Save password</button></form><p id="akStatus" role="status"></p>`,
+  );
+  $('akBorang').onsubmit = (q) => {
+    q.preventDefault();
+    const [lama, baharu] = ['akLama', 'akPw'].map((i) => $<HTMLInputElement>(i).value);
+    void buat(async () => {
+      if (!sesi) return;
+      terima(await minta<JawapanSesi>('/auth/v1/token?grant_type=password', 'POST', { email: sesi.email, password: lama }));
+      await minta('/auth/v1/user', 'PUT', { password: baharu }, await token());
+      profil();
+      tulis('Password changed.');
+    });
   };
 }
 function kosongkan() {

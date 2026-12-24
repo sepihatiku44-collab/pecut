@@ -513,6 +513,7 @@ await konteks.close();
 
 // ---------------------------------------------------------------- akaun
 const awan: { baris: { data: { save: { coins: number; cars: number[] } }; versi: number } | null } = { baris: null };
+let pwBaharu = '';
 const telefon = async (isi: object) => {
   const k = await pelayar.newContext({ viewport: { width: 360, height: 640 }, serviceWorkers: 'block' });
   await k.route('**/*.supabase.co/**', async (r) => {
@@ -525,6 +526,7 @@ const telefon = async (isi: object) => {
       return q.postDataJSON().password === 'betul-123'
         ? jawab({ access_token: 'tok', refresh_token: 'seg', expires_in: 3600, user: { id: 'u1', email: 'ali@contoh.my' } })
         : jawab({ error_code: 'invalid_credentials' }, 400);
+    if (u.endsWith('/auth/v1/user') && q.method() === 'PUT') pwBaharu = q.postDataJSON().password;
     if (u.includes('/speed_simpanan')) return jawab(awan.baris ? [awan.baris] : []);
     if (u.endsWith('/speed_simpan')) {
       const b = q.postDataJSON();
@@ -570,6 +572,16 @@ semak('Telefon kedua mendapat kemajuan yang sama', (await milik(dua)) === '700:0
 await satu.click('[data-a=kini]');
 await satu.waitForFunction(() => document.querySelector('#akStatus')?.textContent === 'Saved.');
 semak('Telefon pertama menerima kereta telefon kedua', (await milik(satu)) === '700:0,4,11', await milik(satu));
+await satu.click('[data-a=pw]');
+await satu.fill('#akLama', 'salah');
+await satu.fill('#akPw', 'baharu-456');
+await satu.click('#akBorang button');
+await satu.waitForFunction(() => document.querySelector('#akStatus')?.textContent === 'Wrong email or password.');
+const ditolak = pwBaharu === '';
+await satu.fill('#akLama', 'betul-123');
+await satu.click('#akBorang button');
+await satu.waitForFunction(() => document.querySelector('#akStatus')?.textContent === 'Password changed.');
+semak('Tukar password memerlukan password lama', ditolak && pwBaharu === 'baharu-456');
 await satu.click('[data-a=keluar]');
 await satu.waitForFunction(() => document.querySelector('#pT')?.textContent === 'Logged out');
 semak('Log keluar mengosongkan telefon tetapi bukan akaun', (await milik(satu)) === '0:0' && awan.baris?.data.save.coins === 700);
