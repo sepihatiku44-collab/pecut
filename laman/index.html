@@ -13,8 +13,8 @@
 <link rel="apple-touch-icon" href="icons/180.png">
 <link rel="icon" href="icons/192.png">
 <style>
-@font-face{font-family:"Saira Condensed";font-weight:600;font-display:swap;src:url(vendor/saira-condensed-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:"Saira Extra Condensed";font-weight:800;font-display:swap;src:url(vendor/saira-extra-condensed-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Saira Condensed";font-weight:600;font-display:swap;src:url(fon/saira-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Saira Extra Condensed";font-weight:800;font-display:swap;src:url(fon/saira-extra-condensed-latin-800-normal.woff2) format("woff2")}
 :root{--ink:#24103a;--sun:#ffd23a;--hot:#ff4f6d;--air:#38d6e8}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);overscroll-behavior:none}
@@ -105,7 +105,6 @@ h1{font-size:clamp(50px,16vw,84px)!important}
 <section id="over" class="screen card" hidden><div><h2 id="overT">Crashed!</h2><div><span>Score</span><div id="total" class="big"></div></div><dl id="sum"></dl><button class="go" id="revive" hidden></button><button class="go" id="again">Play again</button><div class="row"><button id="home">Garage</button><button id="papan2" hidden>Leaderboard</button></div></div></section>
 <section id="paused" class="screen card" hidden><div><h2>Paused</h2><button class="go" id="resume">Resume</button><div class="row"><button class="mute">Sound: on</button><button id="tetapan2">Settings</button><button id="quit">Garage</button></div></div></section>
 <script>addEventListener('error',()=>{if(!window.ready)document.getElementById('play').textContent='Failed to load. Refresh the page.'},true)</script>
-<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/utils/BufferGeometryUtils.js":"./vendor/BufferGeometryUtils.js"}}</script>
-<script type="module" src="src/main.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

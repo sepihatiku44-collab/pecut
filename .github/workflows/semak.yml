@@ -1,0 +1,53 @@
+# Setiap push: semak jenis, uji, bina dan jalankan bot. Hanya main yang lulus diterbitkan ke GitHub Pages.
+name: Semak dan terbit
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  semak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Semak jenis
+        run: npm run jenis
+      - name: Ujian logik
+        run: npm run ujian
+      - name: Bina laman
+        run: npm run bina
+      - name: Pasang pelayar
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Bot memandu
+        run: npm run bot
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: dist
+
+  terbit:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: semak
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

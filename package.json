@@ -1,0 +1,29 @@
+{
+  "name": "speed",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Speed: permainan lumba kereta 3D tanpa henti",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "jenis": "tsc --noEmit",
+    "bina": "node alat/bina.ts",
+    "main": "node alat/bina.ts --pantau",
+    "format": "prettier --write src alat ujian",
+    "ujian": "node --test ujian/*.test.ts",
+    "bot": "node ujian/bot.ts",
+    "semak": "npm run jenis && npm run ujian && npm run bina && npm run bot"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/three": "0.187.0",
+    "esbuild": "0.28.2",
+    "playwright": "1.63.0",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3"
+  },
+  "prettier": { "printWidth": 130, "singleQuote": true, "endOfLine": "lf" }
+}

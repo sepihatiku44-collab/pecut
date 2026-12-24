@@ -1,0 +1,92 @@
+// Keadaan permainan yang dikongsi: G = pusingan semasa, P = polis, B = bos, papar = paparan.
+import type { Kereta, KeadaanBos, KeadaanPolis, Mod, Mutu, NamaMutu } from './jenis.ts';
+import { CARS } from '../kereta/senarai.ts';
+import { save } from './simpanan.ts';
+
+// kesan setiap tahap naik taraf
+export const NITRO = (l: number) => 3 + l * 0.6;
+export const MAGNET = (l: number) => 7 + l * 1.5;
+export const BONUS = (l: number) => 1 + l * 0.2;
+export const G = {
+  mode: 'menu' as Mod,
+  t: 0,
+  dist: 0,
+  score: 0,
+  coins: 0,
+  lane: 1,
+  x: 0,
+  vx: 0,
+  v: 0,
+  energy: 0,
+  boost: 0,
+  magnet: 0,
+  shield: 0,
+  safe: 0,
+  combo: 0,
+  comboT: 0,
+  theme: 0,
+  nearN: 0,
+  smashN: 0,
+  row: 0,
+  path: 1,
+  prevPath: 1,
+  gift: 0,
+  roll: 0,
+  spin: 0,
+  dbl: 0,
+  slow: 0,
+  wait: 0,
+  workAt: 0,
+  copAt: 0,
+  revived: false,
+  banked: 0,
+  /** Baris trafik yang masih di hadapan, terdekat dahulu. */
+  rows: [] as { z: number; end: number; lane: number }[],
+  uid: 0,
+  /** Jarak dilalui dalam langkah terakhir. */
+  go: 0,
+  dead: 0,
+  impact: 0,
+  count: 0,
+  bossAt: 0,
+  magnetMax: 0,
+  kmQ: 0,
+  squat: 0,
+  warned: false,
+};
+// polis: off → call → enter → hunt → ram → (enter | off)
+export const P = { st: 'off' as KeadaanPolis, t: 0, x: 0, z: 0, lane: 0, n: 0, cd: 0, near: false };
+// bos: off → call → enter → fight → mati
+export const B = { st: 'off' as KeadaanBos, hp: 0, n: 0, x: 0, z: 0, lane: 1, cd: 0, t: 0, inv: 0, sisi: 1 };
+// kelajuan masa, harga sambung
+export const SLOW = 0.6;
+export const HARGA = 200;
+// kelajuan trafik (m/s), lebar perlanggaran
+export const FLOW = 9;
+export const HIT_X = 1.72;
+/** Tahap grafik. nisbah = had ketajaman piksel; auto bermula tinggi dan menurunkan ketajaman sendiri jika telefon tidak sempat. */
+export const MUTU: Record<NamaMutu, Mutu> = {
+  auto: { nisbah: 2, zarah: 1, asap: true, hujan: 700, kilat: true, cahaya: true },
+  low: { nisbah: 0.8, zarah: 0.35, asap: false, hujan: 220, kilat: false, cahaya: false },
+  medium: { nisbah: 1.25, zarah: 0.7, asap: true, hujan: 450, kilat: true, cahaya: false },
+  high: { nisbah: 2, zarah: 1, asap: true, hujan: 700, kilat: true, cahaya: true },
+};
+/** Keadaan paparan: bukan sebahagian daripada peraturan permainan. */
+export const papar = {
+  cur: null as Kereta | null,
+  viewing: 0,
+  mutu: MUTU.auto,
+  ratio: Math.min(devicePixelRatio || 1, 2),
+  clock: 0,
+  shake: 0,
+  nosP: 0,
+  nosT: 9,
+  last: 0,
+};
+/** Kereta yang sedang dipaparkan. */
+export const kereta = () => {
+  if (!papar.cur) throw new Error('Kereta belum dipilih');
+  return papar.cur;
+};
+export const cruise = (t: number) => (25 + 33 * (1 - Math.exp(-t / 95))) * CARS[papar.viewing].speed;
+export const nosTime = () => NITRO(save.up.nitro) * CARS[papar.viewing].nos;
