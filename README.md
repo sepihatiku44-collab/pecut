@@ -51,7 +51,7 @@ Papan skor menggunakan [Supabase](https://supabase.com). Jadual dan fungsinya ad
 - `src/main.ts`: titik mula dan gelung bingkai
 - `src/teras/`: keadaan, simpanan, misi, ganjaran harian, jenis data dan tetapan papan skor
 - `src/jalan/`: peraturan, trafik, polis, bos, syiling dan aliran pusingan
-- `src/kereta/`: senarai kereta (`senarai.ts`) dan pembina modelnya
+- `src/kereta/`: senarai kereta (`senarai.ts`) dan modelnya. `rangka.ts` ialah garisan badan, `rupa.ts` butiran setiap kereta, `bahagian.ts` alat ganti yang dikongsi (sayap, lampu, pintu), `poligon.ts` kit yang menukar semuanya menjadi segi. `awam.ts` membina trafik dan polis, `hyper.ts` membina Pulse
 - `src/paparan/`: pemapar Three.js, kawasan, kesan dan lukisan setiap bingkai. `neon.ts` hanya berjalan pada grafik High; `ramai.ts` mengumpulkan salinan bentuk yang sama supaya telefon kurang bekerja
 - `src/ui/`: garaj, HUD, panel, tetapan, kawalan dan papan skor
 - `src/bunyi.ts`: bunyi dan muzik yang disintesis
@@ -61,6 +61,7 @@ Papan skor menggunakan [Supabase](https://supabase.com). Jadual dan fungsinya ad
 
 ### Menambah kereta
 
-1. Tambah satu baris di **hujung** `MODEL` dalam `src/kereta/senarai.ts`. Simpanan pemain merujuk nombor kereta, jadi jangan ubah susunannya.
-2. Tambah gambar 200 x 130 ke `laman/icons/cars/`, dinamakan mengikut nombor kereta.
-3. Jalankan `npm run semak`.
+1. Tambah kerangka badan dalam `src/kereta/rangka.ts` dan butirannya dalam `src/kereta/rupa.ts`, atau guna bentuk yang sudah ada.
+2. Tambah kereta di **hujung** `CARS` dalam `src/kereta/senarai.ts`. Simpanan pemain merujuk nombor kereta, jadi jangan ubah susunannya.
+3. Tambah gambar 200 x 130 ke `laman/icons/cars/`, dinamakan mengikut nombor kereta.
+4. Jalankan `npm run semak`.

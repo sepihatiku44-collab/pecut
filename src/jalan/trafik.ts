@@ -1,6 +1,8 @@
 // Kenderaan, halangan kerja jalan, dan susunan baris trafik.
 import * as THREE from 'three';
 import { gifts, trail } from './barang.ts';
+import { kenderaanAwam } from '../kereta/awam.ts';
+import type { Badan } from '../kereta/poligon.ts';
 import { type Berus, brush, flag } from '../paparan/bentuk.ts';
 import { burst } from '../paparan/kesan.ts';
 import type { Bentuk, JenisHalangan, JenisKenderaan, Titik, Unit } from '../teras/jenis.ts';
@@ -8,7 +10,8 @@ import { FLOW, G, cruise } from '../teras/keadaan.ts';
 import { atur, clamp, laneX, lerp, pick } from '../teras/util.ts';
 
 const KINDS: Record<JenisKenderaan, number> = { sedan: 4.3, van: 4.9, lori: 8.2, bas: 9.6 };
-export function vehicle(kind: JenisKenderaan, col: string, hias?: (b: Berus) => void): Bentuk {
+/** hias menambah bentuk lepas; tampal menampal jalur pada badan sedan atau van. */
+export function vehicle(kind: JenisKenderaan, col: string, hias?: (b: Berus) => void, tampal?: (b: Badan) => void): Bentuk {
   const b = brush(),
     len = KINDS[kind],
     tyre = (x: number, z: number, r = 0.34) => {
@@ -39,62 +42,7 @@ export function vehicle(kind: JenisKenderaan, col: string, hias?: (b: Berus) => 
     }
     b.box(0.5, 0.14, 0.06, 0, y - 0.24, z, '#f4f4f0');
   };
-  if (kind === 'sedan') {
-    prof(
-      [
-        [-2.05, 0.3],
-        [2.05, 0.3],
-        [2.08, 0.66],
-        [1.9, 0.86],
-        [0.95, 0.94],
-        [-1.4, 0.98],
-        [-2.05, 0.92],
-      ],
-      1.8,
-      col,
-    );
-    prof(
-      [
-        [1.0, 0.95],
-        [0.3, 1.4],
-        [-0.95, 1.42],
-        [-1.65, 0.98],
-      ],
-      1.5,
-      '#1b2230',
-    );
-    prof(
-      [
-        [0.28, 1.4],
-        [0.2, 1.47],
-        [-0.88, 1.48],
-        [-0.95, 1.42],
-      ],
-      1.42,
-      col,
-    );
-    lights(0.76, 1.8, 2.13);
-    b.box(1.82, 0.16, 0.1, 0, 0.4, 2.1, '#2a2a33');
-    for (const z of [-1.3, 1.3]) for (const s of [-1, 1]) tyre(s * 0.84, z);
-  }
-  if (kind === 'van') {
-    prof(
-      [
-        [-2.35, 0.32],
-        [2.35, 0.32],
-        [2.4, 0.9],
-        [2.0, 1.15],
-        [1.45, 1.95],
-        [-2.35, 2.0],
-      ],
-      1.95,
-      col,
-    );
-    b.box(1.6, 0.6, 0.06, 0, 1.52, 2.44, '#1b2230');
-    for (const s of [-1, 1]) b.box(0.05, 0.55, 3.1, s * 0.985, 1.5, 0.1, '#1b2230');
-    lights(0.95, 1.95, 2.45, 0.3);
-    for (const z of [-1.5, 1.5]) for (const s of [-1, 1]) tyre(s * 0.9, z, 0.37);
-  }
+  if (kind === 'sedan' || kind === 'van') b.siap(kenderaanAwam(kind, col, tampal));
   if (kind === 'lori') {
     b.box(2.35, 2.6, 5.7, 0, 2.15, 1.15, '#f1ede4');
     b.box(2.38, 0.5, 5.72, 0, 1.6, 1.15, col);
@@ -144,15 +92,45 @@ export const FLEET: Record<JenisKenderaan, Bentuk[]> = {
 };
 // kereta hiasan Merdeka
 FLEET.sedan.push(
-  vehicle('sedan', '#f4f4f0', (b) => {
-    for (const s of [-1, 1]) {
-      b.box(0.04, 1.1, 0.04, s * 0.82, 1.45, 1.5, '#e8e8e8');
-      flag(b, s > 0 ? 0.84 : -0.8 - 0.75, 2, 1.5, 0.75);
-    }
-    b.box(1.83, 0.12, 3.6, 0, 0.62, 0, '#cc0001');
-    b.box(1.84, 0.1, 3.6, 0, 0.5, 0, '#010066');
-    b.box(0.5, 0.02, 0.9, 0, 1.49, -0.35, '#ffcc00');
-  }),
+  vehicle(
+    'sedan',
+    '#f4f4f0',
+    (b) => {
+      for (const s of [-1, 1]) {
+        b.box(0.04, 1.1, 0.04, s * 0.72, 1.45, 1.5, '#e8e8e8');
+        flag(b, s > 0 ? 0.74 : -0.7 - 0.75, 2, 1.5, 0.75);
+      }
+    },
+    (b) => {
+      const jalur = (y0: number, y1: number, c: string) =>
+        b.tampal(
+          'sisi',
+          'mix',
+          c,
+          [
+            [-1.9, y0],
+            [1.8, y0],
+            [1.8, y1],
+            [-1.9, y1],
+          ],
+          0.005,
+        );
+      jalur(0.6, 0.72, '#cc0001');
+      jalur(0.46, 0.57, '#010066');
+      b.tampal(
+        'atas',
+        'mix',
+        '#ffcc00',
+        [
+          [-0.5, 0],
+          [0.1, 0],
+          [0.1, 0.25],
+          [-0.5, 0.25],
+        ],
+        0.005,
+      );
+    },
+  ),
 );
 /** Halangan kerja jalan. soft = tidak menamatkan pusingan. Semuanya pegun di atas jalan. */
 export const BLOCK: Record<JenisHalangan, Bentuk> = {
