@@ -23,6 +23,8 @@ const simpanan = (): Simpanan => ({
   mute: false,
   set: { q: 'auto', music: 100, fx: 100, big: false, left: false, shake: true, getar: true },
   bestMasa: 0,
+  bestDrift: 0,
+  bestTouge: 0,
   alat: { rim: 0, sayap: 0, jalur: 0 },
   milik: { rim: [0], sayap: [0, 1], jalur: [0, 1] },
 });

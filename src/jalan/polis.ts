@@ -9,7 +9,7 @@ import { tambahCahaya } from '../paparan/neon.ts';
 import { bend, scene } from '../paparan/pemapar.ts';
 import { acak } from '../teras/acak.ts';
 import { getar } from '../teras/getar.ts';
-import { B, FLOW, G, HIT_X, P, khas, papar } from '../teras/keadaan.ts';
+import { B, FLOW, G, HIT_X, P, khas, modDrift, papar } from '../teras/keadaan.ts';
 import { catat } from '../teras/simpanan.ts';
 import { $, clamp, laneX, num } from '../teras/util.ts';
 import { toast } from '../ui/skrin.ts';
@@ -83,7 +83,15 @@ function copEnd(teks: string, mata: number) {
 }
 export function copStep(dt: number, play: boolean) {
   if (P.st === 'off') {
-    if (play && G.jenis !== 'masa' && G.dist > G.copAt && G.wait <= 0 && B.st === 'off' && G.dist < G.bossAt - 900) {
+    if (
+      play &&
+      G.jenis !== 'masa' &&
+      !modDrift() &&
+      G.dist > G.copAt &&
+      G.wait <= 0 &&
+      B.st === 'off' &&
+      G.dist < G.bossAt - 900
+    ) {
       P.st = 'call';
       P.t = 0;
       P.n = 0;

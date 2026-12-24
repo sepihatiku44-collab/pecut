@@ -2,10 +2,10 @@
 import { baiki } from '../kereta/rosak.ts';
 import { CARS } from '../kereta/senarai.ts';
 import { potret } from '../paparan/potret.ts';
-import { G, papar } from '../teras/keadaan.ts';
+import { D, G, modDrift, papar } from '../teras/keadaan.ts';
 import { $, num } from '../teras/util.ts';
 
-const TAJUK = { biasa: 'Endless', harian: 'Daily challenge', masa: 'Time attack' };
+const TAJUK = { biasa: 'Endless', harian: 'Daily challenge', masa: 'Time attack', drift: 'Drift', touge: 'Touge' };
 export function kad(): HTMLCanvasElement {
   const c = document.createElement('canvas'),
     x = c.getContext('2d')!,
@@ -29,7 +29,13 @@ export function kad(): HTMLCanvasElement {
   tulis('Speed', 170, 150, '#fff');
   tulis(CARS[papar.viewing].name, 905, 72, '#fff');
   tulis(num(G.score), 1080, 210, '#ffd23a');
-  tulis(`${TAJUK[G.jenis]}  ·  ${num(G.dist)} m  ·  ${G.nearN} near misses`, 1150, 40, '#fff', false);
+  tulis(
+    `${TAJUK[G.jenis]}  ·  ${num(G.dist)} m  ·  ${modDrift() ? `${D.kiraan} corners` : `${G.nearN} near misses`}`,
+    1150,
+    40,
+    '#fff',
+    false,
+  );
   tulis('Can you beat it?', 1250, 64, '#38d6e8');
   tulis(location.host + location.pathname, 1310, 34, '#fffc', false);
   return c;

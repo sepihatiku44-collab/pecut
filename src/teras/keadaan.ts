@@ -68,6 +68,27 @@ export const G = {
 export const P = { st: 'off' as KeadaanPolis, t: 0, x: 0, z: 0, lane: 0, n: 0, cd: 0, near: false };
 // bos: off → call → enter → fight → mati
 export const B = { st: 'off' as KeadaanBos, hp: 0, n: 0, x: 0, z: 0, lane: 1, cd: 0, t: 0, inv: 0, sisi: 1 };
+/** Keadaan mod drift. */
+export const D = {
+  /** Jari yang ditahan: -1 kiri, 1 kanan. */
+  arah: 0,
+  sudut: 0,
+  rantai: 0,
+  combo: 1,
+  /** Saat sejak drift terakhir. */
+  sela: 0,
+  /** Rantai terbaik pusingan ini. */
+  paling: 0,
+  /** Selekoh terakhir yang dikira, dan bilangan selekoh yang di-drift. */
+  terakhir: 0,
+  kiraan: 0,
+  tepiT: 0,
+  kereta: 0,
+  selekoh: [] as { mula: number; panjang: number; c: number }[],
+};
+export const modDrift = () => G.jenis === 'drift' || G.jenis === 'touge';
+/** Mod yang tamat apabila masa habis. */
+export const bermasa = () => G.jenis === 'masa' || G.jenis === 'drift';
 // kelajuan masa, harga sambung
 export const SLOW = 0.6;
 export const HARGA = 200;

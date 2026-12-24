@@ -350,6 +350,66 @@ semak(
   `${mod.masa.join(', ')} saat`,
 );
 
+const drift = await hal.evaluate(() => {
+  const w = window as unknown as Ujian,
+    { D, G, finish, save, selekoh, start, step, toMenu } = w.dbg,
+    /** Pemandu ringkas: drift mengikut selekoh, betulkan kedudukan di jalan lurus. */
+    pandu = () => {
+      const c = selekoh(G.dist + G.v * 0.25),
+        x = G.x + G.vx * 0.35;
+      D.arah = Math.abs(c) > 0.25 ? (x * Math.sign(c) < 4.6 ? Math.sign(c) : 0) : Math.abs(x) > 2.5 ? -Math.sign(x) : 0;
+    },
+    lari = (jenis: 'drift' | 'touge', biji: number, bot: boolean) => {
+      w.biji(biji);
+      start(jenis);
+      let combo = 1;
+      for (let n = 0; n < 60 * 240 && G.mode === 'play'; n++) {
+        if (bot) pandu();
+        step(1 / 60);
+        combo = Math.max(combo, D.combo);
+      }
+      const o = {
+        t: Math.round(G.t),
+        habis: G.habis,
+        combo,
+        skor: Math.round(G.score),
+        nan: ![G.x, G.vx, G.score, D.sudut].every(Number.isFinite),
+        tamat: G.mode !== 'play',
+      };
+      D.arah = 0;
+      finish();
+      return o;
+    },
+    o = {
+      masa: [1, 2, 3, 4, 5, 6].map((b) => lari('drift', b, true)),
+      touge: [1, 2, 3, 4, 5, 6].map((b) => lari('touge', b, true)),
+      diam: [1, 2, 3].map((b) => lari('touge', b, false)),
+      rekod: [save.bestDrift, save.bestTouge],
+    };
+  toMenu();
+  return o;
+});
+const semuaDrift = [...drift.masa, ...drift.touge];
+semak(
+  'Drift 60 saat berakhir kerana masa dan memberi markah',
+  drift.masa.every((q) => q.habis && q.t <= 61 && q.skor > 500),
+  drift.masa.map((q) => q.skor).join(', '),
+);
+semak(
+  'Combo drift boleh disambung antara selekoh',
+  Math.max(...semuaDrift.map((q) => q.combo)) >= 4,
+  `combo paling tinggi x${Math.max(...semuaDrift.map((q) => q.combo))}`,
+);
+semak(
+  'Touge boleh dimainkan, dan pemain yang diam terlanggar',
+  drift.touge.filter((q) => q.t >= 25).length >= 3 && drift.diam.every((q) => q.tamat && q.t < 20),
+  `bot ${drift.touge.map((q) => q.t).join(', ')} saat; diam ${drift.diam.map((q) => q.t).join(', ')} saat`,
+);
+semak(
+  'Rekod drift disimpan tanpa nombor rosak',
+  drift.rekod.every((r) => r > 0) && drift.touge.every((q) => q.skor > 0) && !semuaDrift.some((q) => q.nan),
+);
+
 const tutor = await hal.evaluate(() => {
   const w = window as unknown as Ujian,
     { G, boost, hud, move, save, start, step, toMenu } = w.dbg,

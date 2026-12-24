@@ -6,6 +6,7 @@ export const sound = (() => {
   // nod di bawah dicipta oleh wake() bersama a
   let muzik!: GainNode, kesan!: GainNode, bas!: GainNode, engGain!: GainNode, wet!: GainNode;
   let eng!: OscillatorNode, eng2!: OscillatorNode, filt!: BiquadFilterNode, noise!: AudioBuffer;
+  let decit = 0;
   let step = 0,
     next = 0;
   const tone = (f: number, t: number, d: number, type: OscillatorType = 'square', v = 0.12, to = f) => {
@@ -148,6 +149,12 @@ export const sound = (() => {
       const f = 880 * 2 ** (pitch / 12);
       tone(f, a.currentTime, 0.06, 'square', 0.04);
       tone(f * 1.5, a.currentTime + 0.05, 0.1, 'square', 0.035);
+    },
+    /** Tayar berdecit semasa drift; dipanggil berulang kali. */
+    cicit(k: number) {
+      if (!a || a.currentTime < decit) return;
+      decit = a.currentTime + 0.09;
+      hiss(a.currentTime, 0.2, 0.05 + k * 0.11, 1500 + k * 700 + Math.random() * 250, 1250 + k * 500);
     },
     swipe() {
       if (a) hiss(a.currentTime, 0.16, 0.1, 900, 2600);

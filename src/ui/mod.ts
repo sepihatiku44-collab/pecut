@@ -23,6 +23,8 @@ $('mod').onclick = () => {
         hariIni,
         `<img src="icons/cars/${k}.webp" alt="" width="200" height="130">`,
       ) +
+      kad('drift', 'Drift', '60 seconds. Hold a side to slide, link corners for combos.', save.bestDrift) +
+      kad('touge', 'Touge', 'Drift a mountain road. Touch the rail and it is over.', save.bestTouge) +
       kad('masa', 'Time attack', '60 seconds. Near misses add time.', save.bestMasa),
   );
   $('pB').onclick = (e) => {

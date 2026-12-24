@@ -2,6 +2,7 @@
 import { sound } from '../bunyi.ts';
 import { POWER, coins, gifts } from './barang.ts';
 import { bosOff, bosStep } from './bos.ts';
+import { driftLaju, driftHempas, driftMula, driftStep, driftTamat } from './drift.ts';
 import { copOff, copStep } from './polis.ts';
 import { fling, hide, pool, spawnRow, spawnWorks } from './trafik.ts';
 import { baiki, rosakkan } from '../kereta/rosak.ts';
@@ -10,7 +11,23 @@ import { SEG, THEMES, segs, setTheme, toll } from '../paparan/dunia.ts';
 import { burst } from '../paparan/kesan.ts';
 import { rig } from '../paparan/pemapar.ts';
 import { getar } from '../teras/getar.ts';
-import { B, BONUS, FLOW, G, HIT_X, MAGNET, P, aras, comboT, cruise, khas, nosTime, papar } from '../teras/keadaan.ts';
+import {
+  B,
+  BONUS,
+  FLOW,
+  G,
+  HIT_X,
+  MAGNET,
+  P,
+  aras,
+  bermasa,
+  comboT,
+  cruise,
+  khas,
+  modDrift,
+  nosTime,
+  papar,
+} from '../teras/keadaan.ts';
 import { catat, save, store } from '../teras/simpanan.ts';
 import { $, atur, clamp, laneX, lerp, smoothstep } from '../teras/util.ts';
 import { toast } from '../ui/skrin.ts';
@@ -74,7 +91,7 @@ export function reset() {
   setTheme(0, true);
 }
 export function move(d: number) {
-  if (G.mode !== 'play') return;
+  if (G.mode !== 'play' || modDrift()) return;
   const to = clamp(G.lane + d, 0, 3);
   if (to === G.lane) return;
   const ahead = pool.filter((c) => c.on && !c.fly && Math.abs(c.x - laneX(G.lane)) < 1.2 && c.z < 0).sort((a, b) => b.z - a.z)[0];
@@ -114,6 +131,7 @@ export function boost() {
   toast('NITRO!');
 }
 export function die() {
+  if (modDrift()) driftHempas();
   G.mode = 'dead';
   G.dead = 0;
   G.impact = G.v;
@@ -126,6 +144,7 @@ export function die() {
   $('fade').animate([{ opacity: 0.75 }, { opacity: 0 }], 350);
 }
 /** Tutorial pusingan pertama: kemudi, nitro, kemudian near miss. Tiada trafik sehingga langkah ketiga. */
+export { driftMula };
 function tutorStep() {
   if (!G.tutor) return;
   const masuk = (n: number) => atur(G, { tutor: n, tutorN: 0, tutorT: G.t });
@@ -152,9 +171,10 @@ export function step(dt: number) {
   }
   if (play) {
     G.t += dt;
-    if (G.jenis === 'masa') {
+    if (bermasa()) {
       G.masa -= dt;
       if (G.masa <= 0) {
+        if (modDrift()) driftTamat();
         atur(G, { masa: 0, habis: true, mode: 'dead', dead: 1, impact: G.v * 0.6, spin: 0 });
         sound.power();
       }
@@ -164,7 +184,7 @@ export function step(dt: number) {
       if (!G.shield) toast('Shield ready');
       G.shield = 1;
     }
-    const goal = cruise(G.t) * (G.boost > 0 ? 1.65 : 1);
+    const goal = modDrift() ? driftLaju() * (G.boost > 0 ? 1.25 : 1) : cruise(G.t) * (G.boost > 0 ? 1.65 : 1);
     G.v += (goal - G.v) * Math.min(1, dt * (G.boost > 0 ? 3.5 : 1.6));
     for (const k of ['boost', 'magnet', 'safe', 'comboT', 'dbl', 'slow'] as const) {
       const was = G[k];
@@ -184,12 +204,14 @@ export function step(dt: number) {
       G.kmQ -= 100;
     }
   }
-  if (play) G.score += go * (G.boost > 0 ? 3 : 1) * BONUS(aras('bonus'));
+  if (play && !modDrift()) G.score += go * (G.boost > 0 ? 3 : 1) * BONUS(aras('bonus'));
   // kereta pemain
   const tx = laneX(G.lane),
     grip = CARS[papar.viewing].grip,
     want = clamp((tx - G.x) * 11 * grip, -17 * grip, 17 * grip);
-  if (play) {
+  if (play && modDrift()) {
+    if (G.mode === 'play' && driftStep(dt)) die();
+  } else if (play) {
     G.vx += (want - G.vx) * Math.min(1, dt * 22);
     G.x += G.vx * dt;
   } else if (G.mode === 'dead') {
@@ -334,7 +356,8 @@ export function step(dt: number) {
   bosStep(dt, play);
   if (play) {
     let guard = 0;
-    const lapang = () => (G.tutor === 0 || G.tutor === 3) && G.wait <= 0 && P.st === 'off' && (B.st === 'off' || B.st === 'mati');
+    const lapang = () =>
+      !modDrift() && (G.tutor === 0 || G.tutor === 3) && G.wait <= 0 && P.st === 'off' && (B.st === 'off' || B.st === 'mati');
     while (lapang() && G.row > -250 && guard++ < 12) {
       if (G.dist > G.workAt && G.row < -200) spawnWorks();
       else spawnRow();
@@ -354,10 +377,11 @@ export function step(dt: number) {
     toll.visible = true;
     toll.position.z = -hingga;
   }
-  const th = Math.floor(G.dist / 1400) % THEMES.length;
+  // drift: bandar neon, Touge: tanah tinggi
+  const th = G.jenis === 'drift' ? 4 : G.jenis === 'touge' ? 5 : Math.floor(G.dist / 1400) % THEMES.length;
   if (play && th !== G.theme) {
-    setTheme(th);
-    toast(THEMES[th].name);
+    setTheme(th, modDrift());
+    if (!modDrift()) toast(THEMES[th].name);
   }
   for (const s of segs) {
     s.z += go;

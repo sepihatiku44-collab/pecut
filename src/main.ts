@@ -3,6 +3,7 @@ import { sound } from './bunyi.ts';
 import { finish, kiraan, pause, revive, start, toMenu } from './jalan/aliran.ts';
 import { coins, gifts } from './jalan/barang.ts';
 import { bos } from './jalan/bos.ts';
+import { selekoh } from './jalan/drift.ts';
 import { boost, die, move, reset, step } from './jalan/peraturan.ts';
 import { BLOCK, FLEET, pool, spawnWorks } from './jalan/trafik.ts';
 import { rosakkan } from './kereta/rosak.ts';
@@ -11,7 +12,7 @@ import { garageCars, seat } from './kereta/pemain.ts';
 import { THEMES, now, toll } from './paparan/dunia.ts';
 import { draw, eye, look } from './paparan/lukis.ts';
 import { camera, renderer, resize, rig } from './paparan/pemapar.ts';
-import { MUTU, B, G, P, SLOW, cruise, papar } from './teras/keadaan.ts';
+import { D, MUTU, B, G, P, SLOW, cruise, papar } from './teras/keadaan.ts';
 import { hariIni } from './teras/misi.ts';
 import { save } from './teras/simpanan.ts';
 import { $, clamp, laneX } from './teras/util.ts';
@@ -84,6 +85,8 @@ $<HTMLButtonElement>('play').disabled = false;
 renderer.setAnimationLoop(frame);
 /** Alat pepijat dan ujian: dibuka dengan ?debug. */
 const dbg = {
+  D,
+  selekoh,
   B,
   bos,
   grafik,
