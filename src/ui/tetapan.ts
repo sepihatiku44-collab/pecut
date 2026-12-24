@@ -9,7 +9,8 @@ import { adaGetar } from '../teras/getar.ts';
 import type { NamaMutu } from '../teras/jenis.ts';
 import { MUTU, papar } from '../teras/keadaan.ts';
 import { save, store } from '../teras/simpanan.ts';
-import { $, dekat } from '../teras/util.ts';
+import { $, dekat, esc } from '../teras/util.ts';
+import { adaAkaun, akaun, emailAkaun } from './akaun.ts';
 import { panel } from './panel.ts';
 
 export const grafik = () => {
@@ -40,7 +41,10 @@ const tetapan = () => {
       .join('')}</div></div>`;
   panel(
     'Settings',
-    pilih() +
+    (adaAkaun
+      ? `<div class="tetap"><span>Account<br><small>${esc(emailAkaun() ?? 'Not logged in')}</small></span><button id="akBuka">${emailAkaun() ? 'Open' : 'Log in'}</button></div>`
+      : '') +
+      pilih() +
       suis('sound', 'Sound', !save.mute) +
       gelang('music', 'Music') +
       gelang('fx', 'Sound effects') +
@@ -50,6 +54,7 @@ const tetapan = () => {
       (adaGetar ? suis('getar', 'Vibration', S.getar) : ''),
   );
   $('pB').onclick = (e) => {
+    if (dekat(e, '#akBuka')) return akaun();
     const b = dekat(e, '[data-q]');
     if (!b) return;
     S.q = b.dataset.q as NamaMutu;
@@ -66,7 +71,7 @@ const tetapan = () => {
     } else if (k === 'music' || k === 'fx') {
       S[k] = Number(t.value);
       if (t.previousElementSibling) t.previousElementSibling.textContent = t.value + '%';
-    } else if (k === 'big' || k === 'left' || k === 'shake') S[k] = t.checked;
+    } else if (k === 'big' || k === 'left' || k === 'shake' || k === 'getar') S[k] = t.checked;
     else return;
     store();
     guna();

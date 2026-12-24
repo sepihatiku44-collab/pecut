@@ -40,7 +40,7 @@ Ini memerlukan **Settings > Pages > Source: GitHub Actions**.
 
 ## Papan skor
 
-Papan skor menggunakan [Supabase](https://supabase.com). SQL ada dalam `supabase/` (`papan-skor.sql`, kemudian `02-rekod-disemak.sql`), dan alamatnya dalam `src/teras/config.ts`. Kosongkan `url` di situ untuk mematikan papan skor.
+Papan skor menggunakan [Supabase](https://supabase.com). SQL ada dalam `supabase/` (`01-papan-skor.sql`, kemudian `02-akaun.sql`), dan alamatnya dalam `src/teras/config.ts`. Kosongkan `url` di situ untuk mematikan papan skor.
 
 - Pemain tidak perlu log masuk. Setiap pelayar menyimpan satu kunci rawak, dan hanya kunci itu boleh mengubah rekodnya.
 - Jadual `speed_*` tidak boleh dibaca atau ditulis terus. Game hanya boleh memanggil fungsi yang dibenarkan.
@@ -52,6 +52,17 @@ Papan skor menggunakan [Supabase](https://supabase.com). SQL ada dalam `supabase
 Cabaran harian bertukar pada tengah malam waktu Malaysia. Kereta dan biji rawaknya dikira daripada tarikh (`src/teras/cabaran.ts`).
 
 Laman ini juga mempunyai Content Security Policy dalam `laman/index.html`: hanya skrip sendiri dibenarkan, dan hanya Supabase boleh dihubungi.
+
+## Akaun
+
+Pemain boleh log masuk dengan email dan password (Supabase Auth) supaya kemajuan ikut ke telefon lain. Ia pilihan sahaja. Suisnya ialah `AKAUN` dalam `src/teras/config.ts`; tambah `?akaun` pada alamat untuk mencubanya semasa suis tertutup.
+
+Sebelum menghidupkannya, dalam papan pemuka Supabase:
+
+1. **Authentication > URL Configuration:** jadikan Site URL alamat game ini, dan tambah alamat yang sama dalam Redirect URLs.
+2. **Authentication > Emails > SMTP Settings:** sediakan SMTP sendiri. Email terbina Supabase hanya dihantar kepada ahli organisasi projek, jadi pemain lain tidak akan menerima pautan pengesahan atau tukar password.
+
+`src/teras/gabung.ts` menggabungkan simpanan dua telefon. Log keluar menyimpan kemajuan ke akaun dahulu, kemudian mengosongkan telefon.
 
 ## Struktur
 

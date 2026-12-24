@@ -53,7 +53,10 @@ const ralat: string[] = [];
 const pantau = (p: Page) => {
   p.on('pageerror', (e) => ralat.push(e.message));
   p.on('console', (m) => /Content.Security.Policy/i.test(m.text()) && ralat.push(m.text()));
-  p.on('response', (r) => r.status() >= 400 && !r.url().endsWith('speed_tukar_nama') && ralat.push(`${r.status()} ${r.url()}`));
+  p.on(
+    'response',
+    (r) => r.status() >= 400 && !/speed_tukar_nama$|grant_type=password/.test(r.url()) && ralat.push(`${r.status()} ${r.url()}`),
+  );
 };
 
 // ---------------------------------------------------------------- permainan
@@ -507,6 +510,71 @@ const kiraan = await hal.evaluate(() => {
 });
 semak('Kiraan 3-2-1 selepas jeda', kiraan.urutan === '321' && !kiraan.bergerak && kiraan.mode === 'play', kiraan.urutan);
 await konteks.close();
+
+// ---------------------------------------------------------------- akaun
+const awan: { baris: { data: { save: { coins: number; cars: number[] } }; versi: number } | null } = { baris: null };
+const telefon = async (isi: object) => {
+  const k = await pelayar.newContext({ viewport: { width: 360, height: 640 }, serviceWorkers: 'block' });
+  await k.route('**/*.supabase.co/**', async (r) => {
+    const q = r.request(),
+      h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' },
+      jawab = (json: unknown, status = 200) => r.fulfill({ status, headers: h, json });
+    if (q.method() === 'OPTIONS') return r.fulfill({ status: 200, headers: h });
+    const u = q.url();
+    if (u.includes('grant_type=password'))
+      return q.postDataJSON().password === 'betul-123'
+        ? jawab({ access_token: 'tok', refresh_token: 'seg', expires_in: 3600, user: { id: 'u1', email: 'ali@contoh.my' } })
+        : jawab({ error_code: 'invalid_credentials' }, 400);
+    if (u.includes('/speed_simpanan')) return jawab(awan.baris ? [awan.baris] : []);
+    if (u.endsWith('/speed_simpan')) {
+      const b = q.postDataJSON();
+      if (b.p_versi !== (awan.baris?.versi ?? 0)) return jawab(0);
+      awan.baris = { data: b.p_data, versi: b.p_versi + 1 };
+      return jawab(awan.baris.versi);
+    }
+    return jawab({});
+  });
+  const p = await k.newPage();
+  pantau(p);
+  await p.addInitScript((isi) => {
+    localStorage['pecut-v1'] ??= JSON.stringify({ masuk: { hari: '2999-01-01', kali: 1 }, best: 1, ...isi });
+  }, isi);
+  await p.goto(url + '?debug&akaun');
+  await p.waitForFunction(() => window.ready, null, { timeout: 120_000 });
+  return p;
+};
+const masuk = async (p: Page, pw: string) => {
+  await p.click('#tetapan');
+  await p.click('#akBuka');
+  await p.fill('#akEmail', 'ali@contoh.my');
+  await p.fill('#akPw', pw);
+  await p.click('#akBorang button');
+};
+const milik = (p: Page) =>
+  p.evaluate(() => {
+    const { save } = (window as unknown as Ujian).dbg;
+    return `${save.coins}:${save.cars.join()}`;
+  });
+const [satu, dua] = [await telefon({ coins: 700, cars: [0, 4] }), await telefon({ coins: 50, cars: [0, 11] })];
+await masuk(satu, 'salah');
+await satu.waitForFunction(() => document.querySelector('#akStatus')?.textContent === 'Wrong email or password.');
+await satu.fill('#akPw', 'betul-123');
+await satu.click('#akBorang button');
+await satu.waitForSelector('[data-a=keluar]');
+if (process.env.GAMBAR) await satu.screenshot({ path: process.env.GAMBAR + '-akaun.png' });
+semak('Log masuk menyimpan kemajuan ke akaun', awan.baris?.data.save.coins === 700);
+semak('Password tidak disimpan dalam pelayar', !(await satu.evaluate(() => JSON.stringify(localStorage))).includes('betul-123'));
+await masuk(dua, 'betul-123');
+await dua.waitForSelector('[data-a=keluar]');
+semak('Telefon kedua mendapat kemajuan yang sama', (await milik(dua)) === '700:0,4,11', await milik(dua));
+await satu.click('[data-a=kini]');
+await satu.waitForFunction(() => document.querySelector('#akStatus')?.textContent === 'Saved.');
+semak('Telefon pertama menerima kereta telefon kedua', (await milik(satu)) === '700:0,4,11', await milik(satu));
+await satu.click('[data-a=keluar]');
+await satu.waitForFunction(() => document.querySelector('#pT')?.textContent === 'Logged out');
+semak('Log keluar mengosongkan telefon tetapi bukan akaun', (await milik(satu)) === '0:0' && awan.baris?.data.save.coins === 700);
+await satu.context().close();
+await dua.context().close();
 
 // ---------------------------------------------------------------- tanpa internet
 const luar = await pelayar.newContext({ viewport: { width: 360, height: 640 } }),

@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { CARS } from '../src/kereta/senarai.ts';
 import { acak, semai, semaiBaris } from '../src/teras/acak.ts';
 import { bijiCabaran, hariCabaran, keretaCabaran } from '../src/teras/cabaran.ts';
+import { gabung, pilih } from '../src/teras/gabung.ts';
 import { HARIAN, kiraHarian } from '../src/teras/harian.ts';
 import type { Simpanan } from '../src/teras/jenis.ts';
 import { HADIAH, buatMisi, hariIni, kira, semak, teksMisi } from '../src/teras/misi.ts';
@@ -97,6 +98,23 @@ test('cabaran harian: hari Malaysia, giliran kereta penuh, dan nombor rawak yang
   };
   assert.deepEqual(urutan('2027-01-01'), urutan('2027-01-01'));
   assert.notDeepEqual(urutan('2027-01-01'), urutan('2027-01-02'));
+});
+
+test('akaun: menggabungkan dua telefon tanpa kehilangan atau penggandaan', () => {
+  const a = simpanan(),
+    b = simpanan();
+  Object.assign(a, { coins: 500, best: 900, cars: [0, 3], masuk: { hari: '2027-01-02', kali: 2 } });
+  Object.assign(b, { coins: 800, best: 700, cars: [0, 5], masuk: { hari: '2027-01-01', kali: 9 } });
+  a.up.nitro = 2;
+  b.up.magnet = 1;
+  const g = gabung(a, b);
+  assert.deepEqual([g.coins, g.best, g.cars, g.up.nitro, g.up.magnet], [800, 900, [0, 3, 5], 2, 1]);
+  assert.equal(g.masuk?.hari, '2027-01-02');
+  assert.deepEqual(gabung(g, b).coins, 800);
+  assert.equal(pilih(a, b, 4, 4, true), a, 'versi sama: simpanan telefon terkini');
+  assert.equal(pilih(a, b, 3, 4, false).coins, 800, 'telefon lain lebih baharu');
+  a.coins = 100;
+  assert.equal(pilih(b, a, 3, 4, false).coins, 100, 'syiling yang dibelanjakan di telefon lain tidak kembali');
 });
 
 test('papan skor: nama dibersihkan', () => {

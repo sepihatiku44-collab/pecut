@@ -1,4 +1,4 @@
-// Papan skor dalam talian melalui fungsi Supabase (supabase/papan-skor.sql).
+// Papan skor dalam talian melalui fungsi Supabase (supabase/01-papan-skor.sql).
 // Pemain tidak perlu log masuk. Pelayar menyimpan satu kunci rawak yang membuktikan rekod itu miliknya.
 // Setiap skor disertai tiket bertanda tangan pelayan yang diambil sebelum pusingan bermula, jadi pelayan tahu masa main itu benar.
 import { PAPAN } from '../teras/config.ts';
@@ -88,6 +88,18 @@ export function catatRekod(r: Rekod) {
     lama = pemain.tunggu.find((q) => q.hari === r.hari);
   if (r.skor <= Math.max(sudah, lama?.skor ?? 0)) return;
   pemain.tunggu = [...pemain.tunggu.filter((q) => q !== lama), r];
+  simpan();
+}
+/** Kunci papan skor yang ikut akaun, supaya rekod yang sama boleh dikemas kini dari telefon lain. */
+export const bawaPapan = () => pemain && { kunci: pemain.kunci, id: pemain.id, skor: pemain.skor };
+export const lupakanPapan = () => {
+  pemain = null;
+  simpan();
+};
+export function terimaPapan(p: unknown) {
+  const q = p as Partial<Pemain> | null | undefined;
+  if (!q || !/^[0-9a-f-]{36}$/.test(String(q.kunci)) || q.kunci === pemain?.kunci) return;
+  pemain = { kunci: q.kunci!, id: q.id, skor: Number(q.skor) || 0, tunggu: pemain?.tunggu ?? [] };
   simpan();
 }
 let giliran: Promise<void> = Promise.resolve();

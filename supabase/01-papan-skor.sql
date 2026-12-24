@@ -1,6 +1,22 @@
--- Migrasi speed_rekod_disemak, dijalankan selepas papan-skor.sql.
--- Game Speed: tiket bertanda tangan, semakan skor munasabah, had hantaran, tapisan nama dan cabaran harian.
-alter table public.speed_skor add column dihantar timestamptz not null default now();
+-- Game Speed: papan skor, tiket bertanda tangan, tapisan nama, cabaran harian.
+-- Fungsi baharu tidak terbuka kepada umum melainkan dibenarkan dengan jelas.
+alter default privileges in schema public revoke execute on functions from anon, authenticated;
+alter default privileges in schema public revoke all on tables from anon, authenticated;
+
+create table public.speed_skor (
+  id uuid primary key default gen_random_uuid(),
+  kunci bytea not null unique,
+  nama text not null check (char_length(nama) between 1 and 12),
+  skor integer check (skor between 1 and 5000000),
+  kereta text not null check (char_length(kereta) <= 20),
+  dicipta timestamptz not null default now(),
+  dicapai timestamptz not null default now(),
+  dihantar timestamptz not null default now()
+);
+comment on table public.speed_skor is 'Rekod terbaik setiap pemain. kunci = sha256 rahsia dalam pelayar pemain. Hanya boleh dicapai melalui fungsi speed_*.';
+create index speed_skor_susunan on public.speed_skor (skor desc, dicapai);
+create index speed_skor_dicipta on public.speed_skor (dicipta);
+
 create table public.speed_harian (
   hari date not null,
   pemain uuid not null references public.speed_skor(id) on delete cascade,
@@ -8,26 +24,23 @@ create table public.speed_harian (
   dicapai timestamptz not null default now(),
   primary key (hari, pemain)
 );
-comment on table public.speed_harian is 'Game Speed: skor cabaran harian. Hanya boleh dicapai melalui fungsi speed_*.';
 create index speed_harian_susunan on public.speed_harian (hari, skor desc, dicapai);
 create index speed_harian_pemain on public.speed_harian (pemain);
-alter table public.speed_harian enable row level security;
-revoke all on public.speed_harian from anon, authenticated;
--- pemain boleh menyertai cabaran harian sebelum mempunyai rekod biasa
-alter table public.speed_skor alter column skor drop not null;
 
 create table public.speed_rahsia (satu boolean primary key default true check (satu), kunci bytea not null);
-comment on table public.speed_rahsia is 'Game Speed: kunci tanda tangan tiket. Jangan kongsi.';
+comment on table public.speed_rahsia is 'Kunci tanda tangan tiket. Jangan kongsi.';
 insert into public.speed_rahsia (kunci) values (sha256(convert_to(gen_random_uuid()::text || gen_random_uuid()::text || gen_random_uuid()::text, 'UTF8')));
-alter table public.speed_rahsia enable row level security;
-revoke all on public.speed_rahsia from anon, authenticated;
 
 create table public.speed_larangan (kata text primary key check (kata ~ '^[a-z]{3,12}$'), penuh boolean not null default false);
-comment on table public.speed_larangan is 'Game Speed: perkataan yang tidak dibenarkan dalam nickname. penuh = hanya jika seluruh satu perkataan.';
--- Senarai perkataan tidak disimpan di sini. Tambah sendiri dalam Table Editor, huruf kecil sahaja:
+comment on table public.speed_larangan is 'Perkataan yang tidak dibenarkan dalam nickname. penuh = hanya jika seluruh satu perkataan.';
+-- Senarai perkataan tidak disimpan di sini. Tambah dalam Table Editor, huruf kecil sahaja:
 -- insert into public.speed_larangan (kata, penuh) values ('contoh', true);
+
+alter table public.speed_skor enable row level security;
+alter table public.speed_harian enable row level security;
+alter table public.speed_rahsia enable row level security;
 alter table public.speed_larangan enable row level security;
-revoke all on public.speed_larangan from anon, authenticated;
+revoke all on public.speed_skor, public.speed_harian, public.speed_rahsia, public.speed_larangan from anon, authenticated;
 
 create function public.speed_tanda(p_masa bigint) returns text
 language sql stable security definer set search_path = '' as $$
@@ -47,13 +60,10 @@ begin
   ) then raise exception 'nama_ditolak' using errcode = '22023'; end if;
   return v;
 end $$;
-
--- tiket bukti masa mula. Tiada data pemain disimpan.
 create function public.speed_mula() returns text
 language sql volatile security definer set search_path = '' as $$
   select m::text || '.' || public.speed_tanda(m) from (select floor(extract(epoch from clock_timestamp()))::bigint as m) q
 $$;
-
 create function public.speed_rekod(
   p_kunci uuid, p_nama text, p_tiket text, p_skor integer, p_kereta text, p_masa real, p_jarak real,
   p_nyaris integer, p_rempuh integer, p_syiling integer, p_hari date default null)
@@ -78,7 +88,6 @@ begin
   if split_part(p_tiket, '.', 2) <> public.speed_tanda(v_mula) or extract(epoch from v_kini) - v_mula > 172800 then
     raise exception 'tiket_tidak_sah' using errcode = '22023';
   end if;
-  -- masa main tidak boleh melebihi masa sebenar, dan skor mesti boleh dicapai dalam masa dan jarak itu
   if p_masa > extract(epoch from v_kini) - v_mula + 3
      or p_jarak > p_masa * 126 + 60
      or p_nyaris > p_masa * 1.3 + 5
@@ -91,14 +100,12 @@ begin
     raise exception 'hari_tamat' using errcode = '22023';
   end if;
   v_nama := public.speed_nama_bersih(p_nama);
-
   select * into v from public.speed_skor s where s.kunci = v_kunci for update;
   if found then
     if v.dihantar > v_kini - interval '3 seconds' then raise exception 'terlalu_kerap' using errcode = '54000'; end if;
   elsif (select count(*) from public.speed_skor s where s.dicipta > v_kini - interval '1 minute') >= 60 then
     raise exception 'terlalu_kerap' using errcode = '54000';
   end if;
-
   insert into public.speed_skor as s (kunci, nama, skor, kereta, dihantar)
   values (v_kunci, v_nama, case when p_hari is null then p_skor end, left(regexp_replace(coalesce(p_kereta, ''), '[^[:alnum:] ]', '', 'g'), 20), v_kini)
   on conflict (kunci) do update set
@@ -108,7 +115,6 @@ begin
     dicapai = case when excluded.skor > coalesce(s.skor, 0) then v_kini else s.dicapai end,
     skor = greatest(s.skor, excluded.skor)
   returning s.* into v;
-
   if p_hari is null then
     return query select v.id, 1 + (select count(*) from public.speed_skor s where s.skor > v.skor or (s.skor = v.skor and s.dicapai < v.dicapai));
   else
@@ -121,8 +127,6 @@ begin
     return query select v.id, 1 + (select count(*) from public.speed_harian d where d.hari = h.hari and (d.skor > h.skor or (d.skor = h.skor and d.dicapai < h.dicapai)));
   end if;
 end $$;
-
--- tukar nama tanpa menghantar skor. Pemain yang belum ada rekod hanya disemak namanya.
 create function public.speed_tukar_nama(p_kunci uuid, p_nama text) returns text
 language plpgsql security definer set search_path = '' as $$
 declare v_nama text := public.speed_nama_bersih(p_nama);
@@ -130,7 +134,6 @@ begin
   update public.speed_skor s set nama = v_nama where s.kunci = sha256(convert_to(p_kunci::text, 'UTF8'));
   return v_nama;
 end $$;
-
 create function public.speed_teratas_harian(p_had integer default 20)
 returns table (id uuid, nama text, skor integer)
 language sql stable security definer set search_path = '' as $$
@@ -138,15 +141,13 @@ language sql stable security definer set search_path = '' as $$
   where d.hari = (now() at time zone 'Asia/Kuala_Lumpur')::date
   order by d.skor desc, d.dicapai limit least(greatest(coalesce(p_had, 20), 1), 50)
 $$;
-create or replace function public.speed_teratas(p_had integer default 20)
+create function public.speed_teratas(p_had integer default 20)
 returns table (id uuid, nama text, skor integer, kereta text)
 language sql stable security definer set search_path = '' as $$
   select s.id, s.nama, s.skor, s.kereta from public.speed_skor s where s.skor is not null
   order by s.skor desc, s.dicapai limit least(greatest(coalesce(p_had, 20), 1), 50)
 $$;
-
-revoke all on function public.speed_tanda(bigint), public.speed_nama_bersih(text) from public, anon, authenticated;
-revoke all on function public.speed_mula(), public.speed_tukar_nama(uuid, text), public.speed_teratas_harian(integer),
-  public.speed_rekod(uuid, text, text, integer, text, real, real, integer, integer, integer, date) from public;
-grant execute on function public.speed_mula(), public.speed_tukar_nama(uuid, text), public.speed_teratas_harian(integer),
+revoke all on function public.speed_tanda(bigint), public.speed_nama_bersih(text), public.speed_mula(), public.speed_tukar_nama(uuid, text), public.speed_teratas_harian(integer), public.speed_teratas(integer),
+  public.speed_rekod(uuid, text, text, integer, text, real, real, integer, integer, integer, date) from public, anon, authenticated;
+grant execute on function public.speed_mula(), public.speed_tukar_nama(uuid, text), public.speed_teratas_harian(integer), public.speed_teratas(integer),
   public.speed_rekod(uuid, text, text, integer, text, real, real, integer, integer, integer, date) to anon, authenticated;
