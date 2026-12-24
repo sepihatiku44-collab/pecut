@@ -1,97 +1,65 @@
-// Papan skor dalam talian melalui REST Firebase (Auth tanpa nama + Realtime Database).
-// Setiap pemain hanya boleh menulis skor sendiri; peraturannya ada dalam firebase-rules.json.
+// Papan skor dalam talian melalui dua fungsi Supabase: speed_hantar dan speed_teratas (supabase/papan-skor.sql).
+// Pemain tidak perlu log masuk. Pelayar menyimpan satu kunci rawak yang membuktikan rekod itu miliknya.
 import { PAPAN } from '../teras/config.ts';
-export const adaPapan = !!(PAPAN.dbUrl && PAPAN.apiKey);
-const KEY = 'pecut-papan',
-  db = PAPAN.dbUrl.replace(/\/+$/, '');
-interface Sesi {
-  id: string;
-  token: string;
-  segar: string;
-  /** Masa token luput (ms). */
-  tamat: number;
+export const adaPapan = !!(PAPAN.url && PAPAN.kunci);
+const KEY = 'pecut-papan';
+interface Pemain {
+  /** Rahsia pelayar ini. Pangkalan data hanya menyimpan cap jarinya. */
+  kunci: string;
+  /** Nombor awam rekod, untuk menanda baris sendiri dalam senarai. */
+  id?: string;
+  kedudukan?: number;
+  /** Skor terakhir yang berjaya dihantar. */
+  skor: number;
 }
-let sesi: Sesi | null = null;
+let pemain: Pemain | null = null;
 try {
-  sesi = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Sesi | null;
+  pemain = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Pemain | null;
 } catch {
   /* storan tidak tersedia */
 }
-const simpan = () => {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(sesi));
-  } catch {
-    /* tanpa simpanan */
-  }
-};
 export const bersihNama = (s: unknown) =>
   String(s || '')
     .replace(/[^\p{L}\p{N} ._-]/gu, '')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 12);
+    .slice(0, 12)
+    .trim();
 
-class RalatHttp extends Error {
-  status: number;
-  constructor(status: number) {
-    super('HTTP ' + status);
-    this.status = status;
-  }
-}
-async function ambil<T>(url: string, opt: RequestInit = {}): Promise<T> {
-  const r = await fetch(url, { ...opt, signal: AbortSignal.timeout(9000) });
-  if (!r.ok) throw new RalatHttp(r.status);
+async function panggil<T>(fungsi: string, isi: object): Promise<T> {
+  const r = await fetch(`${PAPAN.url}/rest/v1/rpc/${fungsi}`, {
+    method: 'POST',
+    headers: { apikey: PAPAN.kunci, 'Content-Type': 'application/json' },
+    body: JSON.stringify(isi),
+    signal: AbortSignal.timeout(9000),
+  });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
   return r.json() as Promise<T>;
 }
-const hantar = (url: string, isi: object) =>
-  ambil<Record<string, string>>(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(isi),
-  });
 
-/** Log masuk tanpa nama sekali, kemudian perbaharui token bila perlu. */
-let menunggu: Promise<Sesi> | null = null;
-const masuk = () =>
-  (menunggu ??= (async (): Promise<Sesi> => {
-    if (sesi && sesi.tamat > Date.now() + 60000) return sesi;
-    let r = null;
-    if (sesi?.segar) {
-      try {
-        const j = await hantar(`https://securetoken.googleapis.com/v1/token?key=${PAPAN.apiKey}`, {
-          grant_type: 'refresh_token',
-          refresh_token: sesi.segar,
-        });
-        r = { id: j.user_id, token: j.id_token, segar: j.refresh_token, saat: j.expires_in };
-      } catch (e) {
-        if (!(e instanceof RalatHttp) || e.status !== 400) throw e;
-      }
-    }
-    if (!r) {
-      const j = await hantar(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${PAPAN.apiKey}`, {
-        returnSecureToken: true,
-      });
-      r = { id: j.localId, token: j.idToken, segar: j.refreshToken, saat: j.expiresIn };
-    }
-    sesi = { id: r.id, token: r.token, segar: r.segar, tamat: Date.now() + Number(r.saat) * 1000 };
-    simpan();
-    return sesi;
-  })().finally(() => (menunggu = null)));
-
-export const idSaya = () => sesi?.id;
+/** Rekod pemain ini di papan skor, jika sudah menyertai. */
+export const saya = (): Readonly<Pemain> | null => pemain;
 export async function hantarSkor(nama: string, skor: number, kereta: string) {
-  const s = await masuk();
-  return ambil(`${db}/skor/${s.id}.json?auth=${s.token}`, {
-    method: 'PUT',
-    body: JSON.stringify({ n: nama, s: Math.floor(skor), k: kereta, t: { '.sv': 'timestamp' } }),
+  pemain ??= { kunci: crypto.randomUUID(), skor: 0 };
+  const p = pemain,
+    s = Math.floor(skor);
+  const [r] = await panggil<{ id: string; kedudukan: number }[]>('speed_hantar', {
+    p_kunci: p.kunci,
+    p_nama: nama,
+    p_skor: s,
+    p_kereta: kereta,
   });
+  Object.assign(p, { id: r.id, kedudukan: r.kedudukan, skor: Math.max(p.skor, s) });
+  try {
+    localStorage.setItem(KEY, JSON.stringify(p));
+  } catch {
+    /* tanpa simpanan */
+  }
 }
+/** Hantar rekod yang belum sampai, contohnya kerana dicapai tanpa internet. Hanya untuk pemain yang sudah memilih nama. */
+export const segerak = (nama: string | undefined, skor: number, kereta: string): Promise<void> =>
+  adaPapan && nama && Math.floor(skor) > (pemain?.skor ?? 0) ? hantarSkor(nama, skor, kereta).catch(() => {}) : Promise.resolve();
 export async function senaraiTeratas(n = 20) {
-  const j =
-    (await ambil<Record<string, { n?: unknown; s?: unknown; k?: unknown }> | null>(
-      `${db}/skor.json?orderBy=${encodeURIComponent('"s"')}&limitToLast=${n}`,
-    )) || {};
-  return Object.entries(j)
-    .map(([id, v]) => ({ id, nama: bersihNama(v.n) || '?', skor: Number(v.s) || 0, kereta: String(v.k || '') }))
-    .sort((a, b) => b.skor - a.skor);
+  const l = await panggil<{ id: string; nama: string; skor: number; kereta: string }[]>('speed_teratas', { p_had: n });
+  return l.map((v) => ({ id: v.id, nama: bersihNama(v.nama) || '?', skor: Number(v.skor) || 0, kereta: String(v.kereta) }));
 }

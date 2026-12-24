@@ -265,6 +265,49 @@ semak('Beban lukisan dalam trafik padat', beban.paling <= 48, `paling banyak ${b
 semak('Neon tidak mengubah adegan asal', beban.pulih);
 await hal.click('#home');
 
+// papan skor: pelayan tiruan, supaya ujian tidak menulis ke pangkalan data sebenar
+const rekod = new Map([['lain', { id: 'lain', nama: 'Siti', skor: 999_999, kereta: 'Pulse' }]]);
+const hantaran: { p_kunci: string; p_nama: string; p_skor: number; p_kereta: string }[] = [];
+await konteks.route('**/rest/v1/rpc/*', async (r) => {
+  const q = r.request(),
+    kepala = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+  if (q.method() === 'OPTIONS') return r.fulfill({ status: 200, headers: kepala });
+  const isi = q.postDataJSON();
+  if (q.url().endsWith('speed_teratas'))
+    return r.fulfill({ headers: kepala, json: [...rekod.values()].sort((a, b) => b.skor - a.skor) });
+  hantaran.push(isi);
+  rekod.set('saya', { id: 'saya', nama: isi.p_nama, skor: isi.p_skor, kereta: isi.p_kereta });
+  return r.fulfill({ headers: kepala, json: [{ id: 'saya', kedudukan: 2 }] });
+});
+await hal.click('#papan');
+await hal.waitForSelector('#nama');
+semak('Papan skor tidak menghantar apa-apa sebelum pemain menyertai', hantaran.length === 0);
+await hal.fill('#nama', 'Ali <3');
+await hal.click('#borang button');
+await hal.waitForSelector('.saya');
+if (process.env.GAMBAR) await hal.screenshot({ path: process.env.GAMBAR });
+semak(
+  'Skor dihantar selepas menyertai',
+  hantaran.length === 1 &&
+    hantaran[0].p_nama === 'Ali 3' &&
+    Number.isInteger(hantaran[0].p_skor) &&
+    (await hal.textContent('#tempat')) === 'Your rank: #2',
+);
+await hal.click('#tutup');
+await hal.evaluate(() => {
+  const { G, finish, save, start } = (window as unknown as Ujian).dbg;
+  start();
+  G.score = save.best + 5000;
+  G.mode = 'dead';
+  finish();
+});
+await hal.waitForTimeout(300);
+semak(
+  'Rekod baharu dihantar sendiri dengan kunci yang sama',
+  hantaran.length === 2 && hantaran[1].p_kunci === hantaran[0].p_kunci,
+);
+await hal.click('#home');
+
 await hal.click('#play');
 await hal.click('#pause');
 await hal.click('#resume');

@@ -1,5 +1,6 @@
-// Papan skor dalam talian. Biarkan kosong untuk mematikannya; lihat "Papan skor" dalam README.
+// Papan skor dalam talian (Supabase). Kosongkan url untuk mematikannya.
+// Kunci "publishable" memang untuk umum: ia hanya boleh memanggil fungsi yang dibenarkan dalam supabase/papan-skor.sql.
 export const PAPAN = {
-  dbUrl: '', // contoh: https://nama-projek-default-rtdb.asia-southeast1.firebasedatabase.app
-  apiKey: '', // Web API key projek Firebase (memang untuk umum, bukan rahsia)
+  url: 'https://iiyzjmcytjpfivcppmle.supabase.co',
+  kunci: 'sb_publishable_KdsQrcrQdlEHDBTOc00YeA_uYN11_Mc',
 };

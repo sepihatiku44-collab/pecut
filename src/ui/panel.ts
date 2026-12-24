@@ -5,7 +5,7 @@ import { HADIAH, semak, teksMisi } from '../teras/misi.ts';
 import { save, store } from '../teras/simpanan.ts';
 import { $, dekat, esc, num } from '../teras/util.ts';
 import { browse, garage } from './garaj.ts';
-import { adaPapan, bersihNama, hantarSkor, idSaya, senaraiTeratas } from './papan.ts';
+import { adaPapan, bersihNama, hantarSkor, saya, segerak, senaraiTeratas } from './papan.ts';
 import { type NamaSkrin, show } from './skrin.ts';
 
 /** Skrin yang dibuka semula apabila panel ditutup. */
@@ -52,12 +52,16 @@ $('semua').onclick = () => {
 };
 export async function papan() {
   panel('Leaderboard', '<p>Loading…</p>');
-  const borang = `<form id="borang"><label for="nama">Nickname (not your full name)</label><div class="row"><input id="nama" maxlength="12" autocomplete="off" value="${esc(save.nama || '')}"><button>${save.nama ? 'Change' : 'Join'}</button></div><p id="status" role="status"></p></form>`;
+  let borang = `<form id="borang"><label for="nama">Nickname (not your full name)</label><div class="row"><input id="nama" maxlength="12" autocomplete="off" value="${esc(save.nama || '')}"><button>${save.nama ? 'Change' : 'Join'}</button></div><p id="status" role="status"></p></form>`;
   let isi: string;
   try {
-    const l = await senaraiTeratas();
+    await segerak(save.nama, save.best, CARS[save.car].name);
+    const l = await senaraiTeratas(),
+      aku = saya(),
+      tempat = l.findIndex((r) => r.id === aku?.id) + 1 || aku?.kedudukan;
+    if (tempat) borang = `<p id="tempat">Your rank: #${num(tempat)}</p>` + borang;
     isi = l.length
-      ? `<ol>${l.map((r) => `<li${r.id === idSaya() ? ' class="saya"' : ''}><span>${esc(r.nama)}<small>${esc(r.kereta)}</small></span><b>${num(r.skor)}</b></li>`).join('')}</ol>`
+      ? `<ol>${l.map((r) => `<li${r.id === aku?.id ? ' class="saya"' : ''}><span>${esc(r.nama)}<small>${esc(r.kereta)}</small></span><b>${num(r.skor)}</b></li>`).join('')}</ol>`
       : '<p>No scores yet. Be the first!</p>';
   } catch {
     isi = '<p>Could not reach the leaderboard. Check your internet and try again.</p>';
