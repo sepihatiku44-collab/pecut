@@ -165,8 +165,8 @@ export type JenisKuasa = 'magnet' | 'shield' | 'dbl' | 'slow';
 
 // ---------------------------------------------------------------- keadaan
 export type Mod = 'menu' | 'play' | 'dead' | 'over' | 'pause' | 'count';
-/** biasa = tanpa had, harian = cabaran harian, masa = Time Attack. */
-export type JenisPusingan = 'biasa' | 'harian' | 'masa';
+/** biasa = tanpa had, harian = cabaran harian, masa = Time Attack, drift = 60 saat, touge = drift tanpa had masa. */
+export type JenisPusingan = 'biasa' | 'harian' | 'masa' | 'drift' | 'touge';
 export type KeadaanPolis = 'off' | 'call' | 'enter' | 'hunt' | 'ram';
 export type KeadaanBos = 'off' | 'call' | 'enter' | 'fight' | 'mati';
 
@@ -215,6 +215,8 @@ export interface Simpanan {
   masuk?: { hari: string; kali: number };
   /** Rekod Time Attack, dan skor terbaik cabaran harian pada hari itu. */
   bestMasa: number;
+  bestDrift: number;
+  bestTouge: number;
   cabaran?: { hari: string; skor: number };
   /** Alat ganti yang dipasang dan yang sudah dibeli. */
   alat: Record<JenisAlat, number>;

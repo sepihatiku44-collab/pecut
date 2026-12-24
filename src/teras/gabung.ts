@@ -12,6 +12,8 @@ export function gabung(sini: Simpanan, awan: Simpanan): Simpanan {
     coins: Math.max(sini.coins, awan.coins),
     best: Math.max(sini.best, awan.best),
     bestMasa: Math.max(sini.bestMasa, awan.bestMasa),
+    bestDrift: Math.max(sini.bestDrift, awan.bestDrift),
+    bestTouge: Math.max(sini.bestTouge, awan.bestTouge),
     own: satu(sini.own, awan.own),
     cars: satu(sini.cars, awan.cars),
     tutor: sini.tutor || awan.tutor,

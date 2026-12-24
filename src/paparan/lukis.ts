@@ -9,7 +9,9 @@ import { nitroFx, shade, shieldBall, sparkGeo, sparkPos, sparks, streak, streaks
 import { lukisTrafik } from './lukisTrafik.ts';
 import { lukisAdegan } from './neon.ts';
 import { camera, curveU, kabus, rig, scene } from './pemapar.ts';
-import { B, G, P, kereta, papar } from '../teras/keadaan.ts';
+import { selekoh } from '../jalan/drift.ts';
+import { lukisTayar } from './kesanTayar.ts';
+import { B, D, G, P, kereta, modDrift, papar } from '../teras/keadaan.ts';
 import { save } from '../teras/simpanan.ts';
 import { V, clamp, laneX, lerp } from '../teras/util.ts';
 
@@ -21,6 +23,7 @@ const zero = V(0, 0, 0);
 const pv = V(0, 0, 0);
 export const look = V(0, 1, -8);
 export const eye = V(0, 5, 10);
+let lengkung = 0;
 export function draw(dt: number) {
   papar.clock += dt;
   const T = THEMES[G.theme],
@@ -63,6 +66,11 @@ export function draw(dt: number) {
     Math.sin(G.dist / 330) * 0.0011 + Math.sin(G.dist / 137) * 0.0005,
     -0.00035 + Math.sin(G.dist / 260) * 0.00045,
   );
+  if (modDrift()) {
+    // lengkung yang dilihat mendahului selekoh sedikit, supaya pemain sempat bersedia
+    lengkung += ((selekoh(G.dist + 32) * 0.65 + selekoh(G.dist + 8) * 0.35) * 0.0034 - lengkung) * Math.min(1, dt * 5);
+    curveU.value.x = lengkung;
+  }
   // kereta
   const dead = G.mode === 'dead' || G.mode === 'over';
   rig.position.x = G.x;
@@ -75,15 +83,15 @@ export function draw(dt: number) {
     rig.position.y = Math.sin(papar.clock * 31) * 0.004 * (G.v / 30);
     rig.rotation.set(
       (G.squat = G.squat + ((G.boost > 0 ? 0.034 + 0.02 * Math.exp(-papar.nosT * 3) : 0) - G.squat) * Math.min(1, dt * 7)),
-      menu ? papar.clock * 0.45 + 2.1 : -G.vx * 0.021,
-      menu ? 0 : G.vx * 0.0045,
+      menu ? papar.clock * 0.45 + 2.1 : modDrift() ? -D.sudut * 1.05 : -G.vx * 0.021,
+      menu ? 0 : modDrift() ? D.sudut * 0.05 : G.vx * 0.0045,
     );
   }
   const roll = G.go / 0.35;
   for (const w of kereta().wheels) {
     const u = w.userData;
     u.spin.rotation.z -= roll * u.side;
-    if (u.front) w.rotation.y = (u.side < 0 ? Math.PI : 0) - G.vx * 0.018;
+    if (u.front) w.rotation.y = (u.side < 0 ? Math.PI : 0) + (modDrift() ? D.sudut * 0.85 : -G.vx * 0.018); // roda melawan arah semasa drift
   }
   shade.position.x = G.x;
   shade.rotation.y = rig.rotation.y;
@@ -93,6 +101,7 @@ export function draw(dt: number) {
   nitroFx(dt);
   lukisTrafik(dt);
   lukisPemandangan();
+  lukisTayar();
   coinMesh.material.emissive.set(G.dbl > 0 ? '#ff8a00' : '#a85a00');
   coins.forEach((c, i) => {
     eu.set(0, papar.clock * 4 + c.z * 0.12, 0);

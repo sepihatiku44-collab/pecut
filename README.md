@@ -40,7 +40,7 @@ Ini memerlukan **Settings > Pages > Source: GitHub Actions**.
 
 ## Papan skor
 
-Papan skor menggunakan [Supabase](https://supabase.com). SQL ada dalam `supabase/` (`01-papan-skor.sql`, kemudian `02-akaun.sql`), dan alamatnya dalam `src/teras/config.ts`. Kosongkan `url` di situ untuk mematikan papan skor.
+Papan skor menggunakan [Supabase](https://supabase.com). SQL ada dalam `supabase/` (`01-papan-skor.sql`, `02-akaun.sql`, `03-dev-reset.sql`), dan alamatnya dalam `src/teras/config.ts`. Kosongkan `url` di situ untuk mematikan papan skor.
 
 - Pemain tidak perlu log masuk. Setiap pelayar menyimpan satu kunci rawak, dan hanya kunci itu boleh mengubah rekodnya.
 - Jadual `speed_*` tidak boleh dibaca atau ditulis terus. Game hanya boleh memanggil fungsi yang dibenarkan.
@@ -59,7 +59,15 @@ Pemain boleh log masuk dengan email dan password (Supabase Auth) supaya kemajuan
 
 Pemain masuk terus selepas mendaftar, tanpa pengesahan email. Untuk itu, matikan **Confirm email** dalam Supabase (**Authentication > Sign In / Providers > Email**) sebelum menghidupkan `AKAUN`.
 
-Password yang terlupa belum boleh ditukar, kerana email terbina Supabase hanya sampai kepada ahli organisasi projek. Untuk membolehkannya: sediakan SMTP sendiri (**Authentication > Emails**), masukkan alamat game dalam **URL Configuration**, kemudian tukar `SMTP` kepada `true` dalam `src/teras/config.ts`.
+Jika pemain terlupa password, jalankan ini dalam **SQL Editor** projek Speed, kemudian beri password sementara yang keluar kepada pemain itu:
+
+```sql
+select public.speed_dev_reset('email pemain');
+```
+
+Pastikan dahulu orang itu memang pemilik akaun, kerana email tidak disahkan semasa mendaftar. Pemain patut menukarnya di **Settings > Account > Change password**.
+
+Pemain belum boleh reset sendiri, kerana email terbina Supabase hanya sampai kepada ahli organisasi projek. Untuk membolehkannya: sediakan SMTP sendiri (**Authentication > Emails**), masukkan alamat game dalam **URL Configuration**, kemudian tukar `SMTP` kepada `true` dalam `src/teras/config.ts`.
 
 `src/teras/gabung.ts` menggabungkan simpanan dua telefon. Log keluar menyimpan kemajuan ke akaun dahulu, kemudian mengosongkan telefon.
 

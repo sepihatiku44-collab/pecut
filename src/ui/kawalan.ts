@@ -2,7 +2,7 @@
 import { sound } from '../bunyi.ts';
 import { bayar, pause, revive, start, toMenu } from '../jalan/aliran.ts';
 import { boost, move } from '../jalan/peraturan.ts';
-import { G } from '../teras/keadaan.ts';
+import { D, G, modDrift } from '../teras/keadaan.ts';
 import { save, store } from '../teras/simpanan.ts';
 import { $, dekat } from '../teras/util.ts';
 import { browse, garage } from './garaj.ts';
@@ -16,7 +16,10 @@ $('quit').onclick = () => {
   store();
   toMenu();
 };
-$('pause').onclick = () => pause(true);
+$('pause').onclick = () => {
+  lepasSemua();
+  pause(true);
+};
 $('resume').onclick = () => pause(false);
 $('nitro').addEventListener('pointerdown', (e) => {
   e.stopPropagation();
@@ -34,11 +37,27 @@ document.querySelectorAll<HTMLElement>('.mute').forEach(
       garage();
     }),
 );
+/** Jari dan kekunci yang sedang ditahan dalam mod drift; yang terakhir menang. */
+const jari = new Map<number | string, number>();
+const arahDrift = () => (D.arah = [...jari.values()].pop() ?? 0);
+const lepas = (k: number | string) => {
+  if (jari.delete(k)) arahDrift();
+};
+const lepasSemua = () => {
+  jari.clear();
+  D.arah = 0;
+};
 let px: number | null = null;
 let py = 0;
 let up = false;
 addEventListener('pointerdown', (e) => {
   if (dekat(e, 'button,.card')) return;
+  if (modDrift() && G.mode === 'play') {
+    // tahan sebelah kiri atau kanan skrin untuk drift
+    jari.set(e.pointerId, e.clientX < innerWidth / 2 ? -1 : 1);
+    arahDrift();
+    return;
+  }
   px = e.clientX;
   py = e.clientY;
   up = false;
@@ -64,19 +83,31 @@ addEventListener('pointermove', (e) => {
     boost();
   }
 });
-for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => (px = null));
+for (const n of ['pointerup', 'pointercancel'] as const)
+  addEventListener(n, (e) => {
+    px = null;
+    lepas(e.pointerId);
+  });
+addEventListener('keyup', (e) => lepas(e.key.toLowerCase()));
+addEventListener('blur', lepasSemua);
 addEventListener('keydown', (e) => {
   if (e.repeat || dekat(e, 'input') || !$('panel').hidden) return;
   const k = e.key.toLowerCase();
   const arah = k === 'arrowleft' || k === 'a' ? -1 : k === 'arrowright' || k === 'd' ? 1 : 0;
-  if (arah) (G.mode === 'menu' ? browse : move)(arah);
+  if (arah && modDrift() && G.mode === 'play') {
+    jari.set(k, arah);
+    arahDrift();
+  } else if (arah) (G.mode === 'menu' ? browse : move)(arah);
   else if ((k === 'arrowup' || k === ' ' || k === 'w') && G.mode === 'play') {
     e.preventDefault();
     boost();
   } else if (k === 'escape' || k === 'p') pause(G.mode !== 'pause');
 });
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) pause(true);
+  if (document.hidden) {
+    lepasSemua();
+    pause(true);
+  }
 });
 document.addEventListener(
   'touchmove',

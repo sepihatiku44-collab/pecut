@@ -4,7 +4,7 @@ import { sound } from '../bunyi.ts';
 import { blobGeo, blobTex } from './bahan.ts';
 import { radial } from './bentuk.ts';
 import { renderer, rig, scene } from './pemapar.ts';
-import { G, kereta, papar } from '../teras/keadaan.ts';
+import { D, G, kereta, papar } from '../teras/keadaan.ts';
 import { $, V, clamp, pick } from '../teras/util.ts';
 
 export const shieldBall = new THREE.Mesh(
@@ -157,6 +157,26 @@ const puff = (x: number, y: number, z: number, vx: number, vy: number, vz: numbe
   p.a = a;
   p.t = p.life = life;
 };
+let asapT = 0;
+/** Asap dari dua tayar belakang. k = 0..1. */
+export function asapTayar(dt: number, k: number) {
+  if (!k) return;
+  if ((asapT -= dt) > 0) return;
+  asapT = 0.028;
+  sound.cicit(k);
+  for (const s of [-0.85, 0.85])
+    puff(
+      G.x + s - Math.sin(D.sudut) * 1.3,
+      0.3,
+      1.7,
+      -G.vx * 0.12 + (Math.random() - 0.5) * 2,
+      0.9 + Math.random(),
+      7,
+      0.75 + k * 0.5,
+      0.12 + k * 0.15,
+      0.85,
+    );
+}
 let popN = 0;
 let popT = 0;
 let puffT = 0;

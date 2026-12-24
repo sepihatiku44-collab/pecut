@@ -1,6 +1,7 @@
 // Skrin, HUD dan mesej ringkas.
 import type { JenisKuasa } from '../teras/jenis.ts';
-import { G, comboT, nosTime } from '../teras/keadaan.ts';
+import { selekohDepan } from '../jalan/drift.ts';
+import { D, G, bermasa, comboT, modDrift, nosTime } from '../teras/keadaan.ts';
 import { $, clamp, num } from '../teras/util.ts';
 
 const SKRIN = ['hud', 'menu', 'over', 'paused', 'panel'] as const;
@@ -48,10 +49,24 @@ const kuasa = (): Cip[] => {
 };
 export function hud() {
   put('score', num(G.score));
-  const masa = G.jenis === 'masa';
+  const masa = bermasa();
   put('dist', masa ? G.masa.toFixed(1) + ' s' : num(G.dist) + ' m');
   const gaya = masa ? (G.masa < 10 ? 'masa genting' : 'masa') : '';
   if (old.gaya !== gaya) $('dist').className = String((old.gaya = gaya));
+  const drift = modDrift(),
+    d = drift && G.mode !== 'over' ? selekohDepan() : undefined,
+    n1 = Math.round(D.rantai),
+    kad = !drift
+      ? ''
+      : `${n1 ? `<b>${num(n1)}</b><em>x${D.combo}</em>` : ''}|${d ? (d.c < 0 ? 'kiri' : 'kanan') : ''}|${d && G.dist > d.mula - 45 ? 'kini' : ''}`;
+  if (old.drift !== kad) {
+    old.drift = kad;
+    const e = $('drift'),
+      [isi, arah, kini] = kad.split('|');
+    e.hidden = !drift;
+    e.className = `${arah} ${kini}`;
+    e.innerHTML = `<i></i><span>${isi}</span><i></i>`;
+  }
   if (old.tutor !== G.tutor) {
     old.tutor = G.tutor;
     $('tutor').hidden = !G.tutor;

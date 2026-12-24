@@ -1,7 +1,7 @@
 // Aliran pusingan: mula, jeda, tamat, sambung dan kembali ke garaj.
 import { sound } from '../bunyi.ts';
 import { bosOff } from './bos.ts';
-import { reset } from './peraturan.ts';
+import { driftMula, reset } from './peraturan.ts';
 import { copOff } from './polis.ts';
 import { hide, pool } from './trafik.ts';
 import { seat } from '../kereta/pemain.ts';
@@ -11,7 +11,7 @@ import { eye } from '../paparan/lukis.ts';
 import { semai } from '../teras/acak.ts';
 import { bijiCabaran, hariCabaran, keretaCabaran } from '../teras/cabaran.ts';
 import type { JenisPusingan } from '../teras/jenis.ts';
-import { B, G, HARGA, khas, papar } from '../teras/keadaan.ts';
+import { B, D, G, HARGA, khas, modDrift, papar } from '../teras/keadaan.ts';
 import { save, store } from '../teras/simpanan.ts';
 import { $, LANE, atur, clamp, num } from '../teras/util.ts';
 import { garage } from '../ui/garaj.ts';
@@ -48,28 +48,42 @@ export function start(jenis: JenisPusingan = 'biasa') {
   }
   tiket = tiketPusingan();
   reset();
+  if (modDrift()) {
+    driftMula();
+    G.x = 0;
+  }
   if (khas('mula')) G.energy = 100;
   if (khas('perisai')) G.shield = 1;
   if (jenis === 'biasa' && !save.tutor && !save.best) G.tutor = 1;
   G.mode = 'play';
   show('hud');
   eye.set(G.x, 2.6, 6);
-  if (!G.tutor) toast(jenis === 'masa' ? '60 seconds!' : jenis === 'harian' ? CARS[papar.viewing].name : 'Go!');
+  if (!G.tutor)
+    toast(
+      modDrift()
+        ? 'Hold left or right to drift'
+        : jenis === 'masa'
+          ? '60 seconds!'
+          : jenis === 'harian'
+            ? CARS[papar.viewing].name
+            : 'Go!',
+    );
 }
+/** Tempat rekod setiap mod disimpan. Cabaran harian disimpan bersama harinya. */
+const REKOD = { biasa: 'best', masa: 'bestMasa', drift: 'bestDrift', touge: 'bestTouge', harian: null } as const;
 export function finish() {
   G.mode = 'over';
   const trial = !dibayar(),
     s = Math.floor(G.score),
-    lama =
-      G.jenis === 'biasa' ? save.best : G.jenis === 'masa' ? save.bestMasa : save.cabaran?.hari === hari ? save.cabaran.skor : 0,
+    kunci = REKOD[G.jenis],
+    lama = kunci ? save[kunci] : save.cabaran?.hari === hari ? save.cabaran.skor : 0,
     best = !trial && s > lama;
   bayar();
   if (best) {
-    if (G.jenis === 'biasa') save.best = s;
-    else if (G.jenis === 'masa') save.bestMasa = s;
+    if (kunci) save[kunci] = s;
     else save.cabaran = { hari, skor: s };
   }
-  if (!trial && G.jenis !== 'masa')
+  if (!trial && (G.jenis === 'biasa' || G.jenis === 'harian'))
     catatRekod({
       tiket,
       skor: s,
@@ -88,8 +102,15 @@ export function finish() {
   $('sum').innerHTML = [
     ['Distance', num(G.dist) + ' m'],
     ['Coins', trial ? 'Test drive only' : '+' + num(G.coins)],
-    ['Near misses', G.nearN],
-    ['Smashes', G.smashN],
+    ...(modDrift()
+      ? [
+          ['Best drift', num(D.paling)],
+          ['Corners drifted', D.kiraan],
+        ]
+      : [
+          ['Near misses', G.nearN],
+          ['Smashes', G.smashN],
+        ]),
     [G.jenis === 'harian' ? 'Best today' : 'Best', num(Math.max(lama, best ? s : 0))],
   ]
     .map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`)

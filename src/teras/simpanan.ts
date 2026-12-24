@@ -24,6 +24,8 @@ export const simpananBaharu = (): Simpanan => ({
     getar: true,
   },
   bestMasa: 0,
+  bestDrift: 0,
+  bestTouge: 0,
   alat: { rim: 0, sayap: 0, jalur: 0 },
   milik: { rim: [0], sayap: [0, 1], jalur: [0, 1] },
 });

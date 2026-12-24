@@ -10,7 +10,7 @@ import { lampMat } from '../paparan/dunia.ts';
 import { burst } from '../paparan/kesan.ts';
 import { scene } from '../paparan/pemapar.ts';
 import { acak } from '../teras/acak.ts';
-import { B, FLOW, G, P, papar } from '../teras/keadaan.ts';
+import { B, FLOW, G, P, modDrift, papar } from '../teras/keadaan.ts';
 import { catat } from '../teras/simpanan.ts';
 import { $, clamp, laneX, pick } from '../teras/util.ts';
 import { toast } from '../ui/skrin.ts';
@@ -104,7 +104,7 @@ function bosLontar() {
 }
 export function bosStep(dt: number, play: boolean) {
   if (B.st === 'off') {
-    if (play && G.jenis !== 'masa' && G.dist > G.bossAt && G.wait <= 0 && P.st === 'off') {
+    if (play && G.jenis !== 'masa' && !modDrift() && G.dist > G.bossAt && G.wait <= 0 && P.st === 'off') {
       B.st = 'call';
       B.t = 0;
       toast('Road boss ahead!');
