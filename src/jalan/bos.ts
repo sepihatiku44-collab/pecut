@@ -109,7 +109,7 @@ function bosLontar() {
   if (G.path !== G.prevPath) lain.sort((a, b) => Number(b === G.prevPath) - Number(a === G.prevPath));
   const n = 1 + (Math.random() < 0.65 ? 1 : 0) + (B.n > 0 && Math.random() < 0.3 ? 1 : 0);
   for (const l of lain.slice(0, n))
-    letak(BLOCK.tong, l, B.x, B.z + bosLen / 2, { still: true, y: 2.6, toss: { t: 0, x0: B.x } })?.s.scale.set(2, 1, 1.6);
+    letak(BLOCK.tong, l, B.x, B.z + bosLen / 2, { still: true, y: 2.6, bw: 2, bl: 1.6, toss: { t: 0, x0: B.x } });
   B.lane = lain[0];
   if (Math.random() < 0.5) trail(laneX(G.path), laneX(G.path), B.z + bosLen / 2 - 6, 11);
   sound.bump();

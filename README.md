@@ -55,7 +55,7 @@ Setiap pemain hanya boleh menulis skor sendiri. Skor masih dikira dalam pelayar,
 - `src/teras/`: keadaan, simpanan, misi, ganjaran harian, jenis data dan tetapan papan skor
 - `src/jalan/`: peraturan, trafik, polis, bos, syiling dan aliran pusingan
 - `src/kereta/`: senarai kereta (`senarai.ts`) dan pembina modelnya
-- `src/paparan/`: pemapar Three.js, kawasan, kesan dan lukisan setiap bingkai
+- `src/paparan/`: pemapar Three.js, kawasan, kesan dan lukisan setiap bingkai. `neon.ts` hanya berjalan pada grafik High; `ramai.ts` mengumpulkan salinan bentuk yang sama supaya telefon kurang bekerja
 - `src/ui/`: garaj, HUD, panel, tetapan, kawalan dan papan skor
 - `src/bunyi.ts`: bunyi dan muzik yang disintesis
 - `laman/`: HTML, ikon, fon dan fail pemasangan. Disalin terus ke `dist/`

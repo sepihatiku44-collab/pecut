@@ -84,9 +84,6 @@ export interface Bentuk {
 }
 /** Satu tempat dalam kolam trafik. Dikitar semula, tidak pernah dicipta semasa bermain. */
 export interface Unit {
-  m: Mesh;
-  s: Mesh;
-  k: Mesh;
   on: boolean;
   f: Bentuk;
   /** Pegun di atas jalan (halangan), bukan memandu bersama trafik. */
@@ -98,6 +95,12 @@ export interface Unit {
   vx: number;
   vy: number;
   vz: number;
+  /** Putaran semasa dilukis. */
+  rx: number;
+  ry: number;
+  /** Lebar dan panjang bayang. */
+  bw: number;
+  bl: number;
   /** Lebih daripada 0 apabila sedang tercampak. */
   fly: number;
   hit: boolean;
@@ -136,6 +139,8 @@ export interface Mutu {
   hujan: number;
   kilat: boolean;
   cahaya: boolean;
+  /** Cahaya neon di sekeliling lampu, nitro dan garis bercahaya. */
+  neon: boolean;
 }
 export interface Tetapan {
   q: NamaMutu;

@@ -22,6 +22,8 @@ export const kabus = new THREE.Fog('#ff9466', 60, 300);
 scene.fog = kabus;
 /** Semua bahan dunia melengkung bersama, jadi jalan lurus kelihatan membelok dan beralun. */
 export const curveU = { value: new THREE.Vector2(0, -0.0004) };
+/** Bahan yang sudah dilengkungkan oleh bend(). */
+export const dilengkung = new WeakSet<THREE.Material>();
 export const bend = <T extends THREE.Material>(m: T): T => {
   const old = m.onBeforeCompile;
   m.onBeforeCompile = (s, r) => {
@@ -36,6 +38,7 @@ export const bend = <T extends THREE.Material>(m: T): T => {
   };
   const key = m.customProgramCacheKey();
   m.customProgramCacheKey = () => 'bend' + key;
+  dilengkung.add(m);
   return m;
 };
 export const rig = new THREE.Group();

@@ -66,10 +66,10 @@ export const FLOW = 9;
 export const HIT_X = 1.72;
 /** Tahap grafik. nisbah = had ketajaman piksel; auto bermula tinggi dan menurunkan ketajaman sendiri jika telefon tidak sempat. */
 export const MUTU: Record<NamaMutu, Mutu> = {
-  auto: { nisbah: 2, zarah: 1, asap: true, hujan: 700, kilat: true, cahaya: true },
-  low: { nisbah: 0.8, zarah: 0.35, asap: false, hujan: 220, kilat: false, cahaya: false },
-  medium: { nisbah: 1.25, zarah: 0.7, asap: true, hujan: 450, kilat: true, cahaya: false },
-  high: { nisbah: 2, zarah: 1, asap: true, hujan: 700, kilat: true, cahaya: true },
+  auto: { nisbah: 2, zarah: 1, asap: true, hujan: 700, kilat: true, cahaya: true, neon: false },
+  low: { nisbah: 0.8, zarah: 0.35, asap: false, hujan: 220, kilat: false, cahaya: false, neon: false },
+  medium: { nisbah: 1.25, zarah: 0.7, asap: true, hujan: 450, kilat: true, cahaya: false, neon: false },
+  high: { nisbah: 2, zarah: 1, asap: true, hujan: 700, kilat: true, cahaya: true, neon: true },
 };
 /** Keadaan paparan: bukan sebahagian daripada peraturan permainan. */
 export const papar = {
