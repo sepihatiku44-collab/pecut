@@ -3,6 +3,7 @@ import { sound } from '../bunyi.ts';
 import { kilau } from '../kereta/pemain.ts';
 import { rainGeo } from '../paparan/dunia.ts';
 import { nosLight } from '../paparan/kesan.ts';
+import { buangNeon } from '../paparan/neon.ts';
 import { renderer, resize } from '../paparan/pemapar.ts';
 import type { NamaMutu } from '../teras/jenis.ts';
 import { MUTU, papar } from '../teras/keadaan.ts';
@@ -17,6 +18,7 @@ export const grafik = () => {
   resize();
   rainGeo.setDrawRange(0, papar.mutu.hujan * 2);
   nosLight.visible = papar.mutu.cahaya;
+  if (!papar.mutu.neon) buangNeon();
   kilau();
 };
 export const guna = () => {

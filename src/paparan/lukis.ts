@@ -4,10 +4,11 @@ import { sound } from '../bunyi.ts';
 import { coinMesh, coins, gifts } from '../jalan/barang.ts';
 import { bos } from '../jalan/bos.ts';
 import { cop, copLamp } from '../jalan/polis.ts';
-import { pool } from '../jalan/trafik.ts';
-import { ANGKA, THEMES, WARNA, hemi, lampMat, now, rain, rainU, roadTex, sky, sun, towerMat } from './dunia.ts';
+import { ANGKA, THEMES, WARNA, hemi, lampMat, lukisPemandangan, now, rain, rainU, roadTex, sky, sun, towerMat } from './dunia.ts';
 import { nitroFx, shade, shieldBall, sparkGeo, sparkPos, sparks, streak, streaks } from './kesan.ts';
-import { camera, curveU, kabus, renderer, rig, scene } from './pemapar.ts';
+import { lukisTrafik } from './lukisTrafik.ts';
+import { lukisAdegan } from './neon.ts';
+import { camera, curveU, kabus, rig, scene } from './pemapar.ts';
 import { B, G, P, kereta, papar } from '../teras/keadaan.ts';
 import { save } from '../teras/simpanan.ts';
 import { V, clamp, laneX, lerp } from '../teras/util.ts';
@@ -90,21 +91,8 @@ export function draw(dt: number) {
   if (G.safe > 0 && !G.boost) kereta().car.visible = Math.floor(papar.clock * 14) % 2 === 0;
   else kereta().car.visible = true;
   nitroFx(dt);
-  for (const c of pool)
-    if (c.on) {
-      c.m.position.set(c.x, c.y, c.z);
-      if (c.fly) {
-        c.m.rotation.x -= dt * 7;
-        c.m.rotation.y += dt * 3 * Math.sign(c.vx);
-      } else {
-        c.s.position.set(c.x, 0.03, c.z);
-        const tu = c.turn,
-          on = tu && tu.t < 1 && c.z > tu.at * 1.7;
-        c.m.rotation.y = tu && tu.t > 0 && tu.t < 1 ? (c.lane - tu.to) * 0.12 : 0;
-        c.k.visible = !!on && Math.floor(papar.clock * 6) % 2 === 0;
-        if (on) c.k.position.set(c.x + (tu.to - c.lane) * (c.f.w / 2 - 0.05), 0.95, c.z + c.f.len / 2 + 0.06);
-      }
-    }
+  lukisTrafik(dt);
+  lukisPemandangan();
   coinMesh.material.emissive.set(G.dbl > 0 ? '#ff8a00' : '#a85a00');
   coins.forEach((c, i) => {
     eu.set(0, papar.clock * 4 + c.z * 0.12, 0);
@@ -157,6 +145,6 @@ export function draw(dt: number) {
     camera.updateProjectionMatrix();
   }
   sky.position.copy(camera.position);
-  renderer.render(scene, camera);
+  lukisAdegan();
 }
 const tmp = new THREE.Color();

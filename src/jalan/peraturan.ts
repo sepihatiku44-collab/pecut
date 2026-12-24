@@ -5,7 +5,7 @@ import { bosOff, bosStep } from './bos.ts';
 import { copOff, copStep } from './polis.ts';
 import { fling, hide, pool, spawnRow, spawnWorks } from './trafik.ts';
 import { CARS } from '../kereta/senarai.ts';
-import { SEG, THEMES, dress, segs, setTheme, toll } from '../paparan/dunia.ts';
+import { SEG, THEMES, segs, setTheme, toll } from '../paparan/dunia.ts';
 import { burst } from '../paparan/kesan.ts';
 import { rig } from '../paparan/pemapar.ts';
 import { B, BONUS, FLOW, G, HIT_X, MAGNET, P, cruise, nosTime, papar } from '../teras/keadaan.ts';
@@ -295,10 +295,10 @@ export function step(dt: number) {
     toast(THEMES[th].name);
   }
   for (const s of segs) {
-    s.g.position.z += go;
-    if (s.g.position.z > SEG + 14) {
-      s.g.position.z -= SEG * segs.length;
-      dress(s, THEMES[G.theme].set);
+    s.z += go;
+    if (s.z > SEG + 14) {
+      s.z -= SEG * segs.length;
+      s.set = THEMES[G.theme].set;
     }
   }
 }

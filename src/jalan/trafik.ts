@@ -1,10 +1,8 @@
 // Kenderaan, halangan kerja jalan, dan susunan baris trafik.
 import * as THREE from 'three';
 import { gifts, trail } from './barang.ts';
-import { blobGeo, blobMat, carMat } from '../paparan/bahan.ts';
 import { type Berus, brush, flag } from '../paparan/bentuk.ts';
 import { burst } from '../paparan/kesan.ts';
-import { bend, scene } from '../paparan/pemapar.ts';
 import type { Bentuk, JenisHalangan, JenisKenderaan, Titik, Unit } from '../teras/jenis.ts';
 import { FLOW, G, cruise } from '../teras/keadaan.ts';
 import { atur, clamp, laneX, lerp, pick } from '../teras/util.ts';
@@ -243,42 +241,29 @@ export const BLOCK: Record<JenisHalangan, Bentuk> = {
     })(),
   },
 };
-const blinkMat = bend(new THREE.MeshBasicMaterial({ color: '#ffab1a', toneMapped: false }));
-const blinkGeo = new THREE.BoxGeometry(0.34, 0.24, 0.12);
-export const pool: Unit[] = Array.from({ length: 46 }, () => {
-  const m = new THREE.Mesh(FLEET.sedan[0].geo, carMat),
-    s = new THREE.Mesh(blobGeo, blobMat),
-    k = new THREE.Mesh(blinkGeo, blinkMat);
-  s.position.y = 0.03;
-  for (const o of [m, s, k]) {
-    o.visible = false;
-    o.frustumCulled = false;
-    scene.add(o);
-  }
-  return {
-    m,
-    s,
-    k,
-    on: false,
-    f: FLEET.sedan[0],
-    still: false,
-    lane: 0,
-    x: 0,
-    y: 0,
-    z: 0,
-    vx: 0,
-    vy: 0,
-    vz: 0,
-    fly: 0,
-    hit: false,
-    id: 0,
-    turn: null,
-    toss: null,
-  };
-});
+export const pool: Unit[] = Array.from({ length: 46 }, () => ({
+  on: false,
+  f: FLEET.sedan[0],
+  still: false,
+  lane: 0,
+  x: 0,
+  y: 0,
+  z: 0,
+  vx: 0,
+  vy: 0,
+  vz: 0,
+  rx: 0,
+  ry: 0,
+  bw: 0,
+  bl: 0,
+  fly: 0,
+  hit: false,
+  id: 0,
+  turn: null,
+  toss: null,
+}));
 export const hide = (c: Unit) => {
   c.on = false;
-  c.m.visible = c.s.visible = c.k.visible = false;
 };
 /** Letakkan satu bentuk di tempat kosong dalam kolam. null jika kolam penuh. */
 export function letak(f: Bentuk, lane: number, x: number, z: number, lain: Partial<Unit> = {}): Unit | null {
@@ -295,6 +280,10 @@ export function letak(f: Bentuk, lane: number, x: number, z: number, lain: Parti
     vx: 0,
     vy: 0,
     vz: 0,
+    rx: 0,
+    ry: 0,
+    bw: f.w * 1.5,
+    bl: f.len * 1.25,
     fly: 0,
     hit: false,
     id: ++G.uid,
@@ -302,10 +291,6 @@ export function letak(f: Bentuk, lane: number, x: number, z: number, lain: Parti
     toss: null,
     ...lain,
   });
-  c.m.geometry = f.geo;
-  c.m.rotation.set(0, 0, 0);
-  c.m.visible = true;
-  c.s.visible = !f.flat;
   return c;
 }
 /** Kerja jalan: satu lorong tepi ditutup, dengan halangan pegun lain. Diletakkan supaya tiba selepas baris trafik terakhir, dan satu lorong sentiasa selamat. */
@@ -318,7 +303,7 @@ export function spawnWorks() {
   let z = -v * (-G.row / (v - FLOW) + 0.5);
   const put = (kind: JenisHalangan, l: number, zz: number) => {
     const f = BLOCK[kind];
-    letak(f, l, laneX(l), zz, { still: true })?.s.scale.set(f.w * 1.2, 1, 1.4);
+    letak(f, l, laneX(l), zz, { still: true, bw: f.w * 1.2, bl: 1.4 });
   };
   for (let i = 0; i < n; i++) {
     G.prevPath = G.path;
@@ -358,7 +343,7 @@ export function spawnRow() {
     const q = Math.random(),
       kind = q < 0.6 ? 'sedan' : q < 0.8 ? 'van' : q < 0.92 ? 'lori' : 'bas',
       f = pick(FLEET[kind]);
-    letak(f, l, laneX(l), z - f.len / 2 - Math.random() * 2)?.s.scale.set(f.w * 1.5, 1, f.len * 1.25);
+    letak(f, l, laneX(l), z - f.len / 2 - Math.random() * 2);
     long = Math.max(long, f.len);
   }
   if (hard > 0.15 && Math.random() < 0.3 * hard) {
@@ -389,6 +374,5 @@ export function fling(c: Unit) {
   c.vx = (c.x - G.x >= 0 ? 1 : -1) * (7 + Math.random() * 8);
   c.vy = 9 + Math.random() * 5;
   c.vz = -G.v * 0.75;
-  c.k.visible = c.s.visible = false;
   burst(c.x, 1, c.z + 1, 26, '#ffc060', 15);
 }

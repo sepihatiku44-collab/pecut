@@ -5,6 +5,7 @@ import { trail } from './barang.ts';
 import { die } from './peraturan.ts';
 import { fling, letak, pool, vehicle } from './trafik.ts';
 import { blobGeo, blobMat, carMat } from '../paparan/bahan.ts';
+import { tambahCahaya } from '../paparan/neon.ts';
 import { bend, scene } from '../paparan/pemapar.ts';
 import { B, FLOW, G, HIT_X, P, papar } from '../teras/keadaan.ts';
 import { catat } from '../teras/simpanan.ts';
@@ -32,6 +33,7 @@ export const copLamp = (
 const copBlob = new THREE.Mesh(blobGeo, blobMat);
 copBlob.position.y = 0.03;
 copBlob.scale.set(2.7, 1, 5.4);
+tambahCahaya(...copLamp.map((m) => m.material));
 cop.add(copCar, copBlob, ...copLamp);
 cop.traverse((o) => (o.frustumCulled = false));
 cop.visible = false;

@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { carMat } from './bahan.ts';
 import { type Berus, brush, canvasTex, flag, palm, rnd } from './bentuk.ts';
 import { bend, scene } from './pemapar.ts';
+import { Ramai } from './ramai.ts';
 import type { Geo } from '../teras/jenis.ts';
 import { G } from '../teras/keadaan.ts';
 import { laneX } from '../teras/util.ts';
@@ -392,25 +393,25 @@ const SETS: Record<Pemandangan, Kepingan[]> = {
   hills: variasi('hills'),
   village: variasi('village'),
 };
-export const segs = Array.from({ length: SEGS + 1 }, (_, i) => {
-  const g = new THREE.Group(),
-    m = [sceneMat, lampMat, towerMat].map((q) => {
-      const x = new THREE.Mesh<Geo, THREE.Material>(undefined, q);
-      x.frustumCulled = false;
-      g.add(x);
-      return x;
-    });
-  scene.add(g);
-  return { g, m, i };
-});
-export const dress = (s: (typeof segs)[number], set: Pemandangan) => {
-  const p = SETS[set][s.i % 3];
-  s.m.forEach((m, i) => {
-    const g = p[i];
-    m.visible = !!g;
-    if (g) m.geometry = g;
-  });
-};
+/** Kepingan jalan yang dikitar semula: z = hujung dekat, i memilih variasi. */
+export const segs = Array.from({ length: SEGS + 1 }, (_, i) => ({ i, z: 0, set: 'city' as Pemandangan }));
+const kelompok = new Map<Pemandangan, Ramai[][]>(),
+  geserZ = new THREE.Matrix4();
+export function lukisPemandangan() {
+  for (const v of kelompok.values()) for (const r of v.flat()) r.mula();
+  for (const s of segs) {
+    let v = kelompok.get(s.set);
+    if (!v) {
+      const had = Math.ceil(segs.length / 3),
+        bahan = [sceneMat, lampMat, towerMat];
+      v = SETS[s.set].map((k) => k.flatMap((g, j) => (g ? [new Ramai(g, bahan[j], had)] : [])));
+      kelompok.set(s.set, v);
+    }
+    geserZ.makeTranslation(0, 0, s.z);
+    for (const r of v[s.i % 3]) r.tambah(geserZ);
+  }
+  for (const v of kelompok.values()) for (const r of v.flat()) r.siap();
+}
 const RAIN = 700;
 export const rainU = { uT: { value: 0 }, uD: { value: 0 }, uA: { value: 0 } };
 export const rainGeo = new THREE.BufferGeometry();
@@ -486,8 +487,8 @@ export function setTheme(i: number, snap = false) {
   G.theme = i;
   if (snap) {
     segs.forEach((s, k) => {
-      s.g.position.z = SEG - k * SEG;
-      dress(s, THEMES[i].set);
+      s.z = SEG - k * SEG;
+      s.set = THEMES[i].set;
     });
     for (const k of WARNA) now[k].set(THEMES[i][k]);
     for (const k of ANGKA) now[k] = THEMES[i][k];

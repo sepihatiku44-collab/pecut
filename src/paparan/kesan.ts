@@ -29,7 +29,7 @@ scene.add(shade);
 const FL = 44;
 const PIPES = 4;
 const puffV = `attribute float aSize,aAlpha;varying float vA;uniform float uH;void main(){vA=aAlpha;vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=min(400.,aSize*uH*projectionMatrix[1][1]/max(.5,-p.z));}`;
-const flameU = { uT: { value: 0 }, uP: { value: 0 }, uH: { value: 400 }, uK: { value: 1 } };
+export const flameU = { uT: { value: 0 }, uP: { value: 0 }, uH: { value: 400 }, uK: { value: 1 } };
 const flameGeo = new THREE.BufferGeometry();
 {
   const n = FL * PIPES,
@@ -44,7 +44,7 @@ const flameGeo = new THREE.BufferGeometry();
   flameGeo.setAttribute('aId', new THREE.BufferAttribute(id, 1));
   flameGeo.setAttribute('aR', new THREE.BufferAttribute(new Float32Array(n), 1));
 }
-const flame = new THREE.Points(
+export const flame = new THREE.Points(
   flameGeo,
   new THREE.ShaderMaterial({
     uniforms: flameU,
@@ -67,7 +67,7 @@ vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=aR
 flame.frustumCulled = false;
 flame.visible = false;
 rig.add(flame);
-const pipeGlow = Array.from({ length: PIPES }, () => {
+export const pipeGlow = Array.from({ length: PIPES }, () => {
   const s = new THREE.Sprite(
     new THREE.SpriteMaterial({
       map: radial([

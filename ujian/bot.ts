@@ -227,6 +227,44 @@ for (const q of ['low', 'medium', 'high', 'auto'] as const) {
 }
 semak('Semua tahap grafik boleh dilukis', (await simpanan()).set.q === 'auto');
 
+const beban = await hal.evaluate(() => {
+  const w = window as unknown as Ujian,
+    { G, draw, finish, grafik, renderer, rig, save, start, step } = w.dbg,
+    adegan = rig.parent!;
+  /** Bahan dan keterlihatan setiap objek, untuk memastikan neon memulangkan semuanya. */
+  const cap = () => {
+    const o: string[] = [];
+    adegan.traverse((q) => o.push(`${q.id}:${q.visible}:${(q as { material?: { uuid: string } }).material?.uuid ?? ''}`));
+    return o.join();
+  };
+  w.biji(42);
+  start();
+  Object.assign(G, { dist: 1400 * 4 + 200, t: 110, copAt: 1e9, workAt: 1e9, bossAt: 1e9 });
+  let paling = 0;
+  for (let n = 0; n < 900; n++) {
+    G.safe = 9;
+    step(1 / 60);
+    if (n % 60 === 59) {
+      draw(1 / 60);
+      paling = Math.max(paling, renderer.info.render.calls);
+    }
+  }
+  draw(0);
+  const asal = cap();
+  save.set.q = 'high';
+  grafik();
+  draw(0);
+  const pulih = cap() === asal && renderer.getRenderTarget() === null && renderer.autoClear;
+  save.set.q = 'auto';
+  grafik();
+  G.mode = 'dead';
+  finish();
+  return { paling, pulih };
+});
+semak('Beban lukisan dalam trafik padat', beban.paling <= 48, `paling banyak ${beban.paling} arahan lukis, had 48`);
+semak('Neon tidak mengubah adegan asal', beban.pulih);
+await hal.click('#home');
+
 await hal.click('#play');
 await hal.click('#pause');
 await hal.click('#resume');
