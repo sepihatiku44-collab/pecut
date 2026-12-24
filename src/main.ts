@@ -19,6 +19,7 @@ import { browse } from './ui/garaj.ts';
 import { harian, statusHarian } from './ui/harian.ts';
 import { papan } from './ui/panel.ts';
 import './ui/kawalan.ts';
+import { mulaAkaun } from './ui/akaun.ts';
 import './ui/mod.ts';
 import './ui/bengkel.ts';
 import { kad } from './ui/kongsi.ts';
@@ -75,6 +76,7 @@ seat(papar.viewing);
 reset();
 toMenu();
 tiketPusingan();
+void mulaAkaun();
 draw(0.05);
 papar.last = performance.now();
 window.ready = true;
@@ -126,7 +128,10 @@ const dbg = {
   reset,
   draw,
   laneX,
-  save,
+  /** Simpanan boleh diganti selepas log masuk, jadi sentiasa baca yang semasa. */
+  get save() {
+    return save;
+  },
   frameOff: () => renderer.setAnimationLoop(null),
   gifts,
 };
