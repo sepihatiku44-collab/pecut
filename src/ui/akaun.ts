@@ -1,6 +1,6 @@
 // Akaun pilihan: email dan password melalui Supabase Auth, supaya kemajuan ikut pemain ke telefon lain.
 // Password dihantar terus kepada Supabase melalui HTTPS dan tidak pernah disimpan di sini.
-import { AKAUN, PAPAN } from '../teras/config.ts';
+import { AKAUN, PAPAN, SMTP } from '../teras/config.ts';
 import { pilih } from '../teras/gabung.ts';
 import type { Simpanan } from '../teras/jenis.ts';
 import { G, papar } from '../teras/keadaan.ts';
@@ -197,8 +197,8 @@ export function akaun(daftar = false, email = ''): void {
     `<p>Keep your cars, coins and records when you change phones. Playing without an account is fine too.</p>
 <form id="akBorang"><label for="akEmail">Email</label><input id="akEmail" type="email" required autocomplete="email" value="${esc(email)}">
 ${medanPw('akPw', daftar ? 'Password (at least 8 characters)' : 'Password', daftar)}
-<button class="go">${daftar ? 'Create account' : 'Log in'}</button></form><p id="akStatus" role="status"></p>
-<div class="row"><button data-a="tukar">${daftar ? 'I have an account' : 'Create account'}</button>${daftar ? '' : '<button data-a="lupa">Forgot password</button>'}</div>`,
+<button class="go">${daftar ? 'Create account' : 'Log in'}</button></form>${daftar && !SMTP ? '<p>Keep your password safe. It cannot be reset.</p>' : ''}<p id="akStatus" role="status"></p>
+<div class="row"><button data-a="tukar">${daftar ? 'I have an account' : 'Create account'}</button>${daftar || !SMTP ? '' : '<button data-a="lupa">Forgot password</button>'}</div>`,
   );
   const e = () => $<HTMLInputElement>('akEmail').value.trim();
   $('akBorang').onsubmit = (q) => {

@@ -57,10 +57,9 @@ Laman ini juga mempunyai Content Security Policy dalam `laman/index.html`: hanya
 
 Pemain boleh log masuk dengan email dan password (Supabase Auth) supaya kemajuan ikut ke telefon lain. Ia pilihan sahaja. Suisnya ialah `AKAUN` dalam `src/teras/config.ts`; tambah `?akaun` pada alamat untuk mencubanya semasa suis tertutup.
 
-Sebelum menghidupkannya, dalam papan pemuka Supabase:
+Pemain masuk terus selepas mendaftar, tanpa pengesahan email. Untuk itu, matikan **Confirm email** dalam Supabase (**Authentication > Sign In / Providers > Email**) sebelum menghidupkan `AKAUN`.
 
-1. **Authentication > URL Configuration:** jadikan Site URL alamat game ini, dan tambah alamat yang sama dalam Redirect URLs.
-2. **Authentication > Emails > SMTP Settings:** sediakan SMTP sendiri. Email terbina Supabase hanya dihantar kepada ahli organisasi projek, jadi pemain lain tidak akan menerima pautan pengesahan atau tukar password.
+Password yang terlupa belum boleh ditukar, kerana email terbina Supabase hanya sampai kepada ahli organisasi projek. Untuk membolehkannya: sediakan SMTP sendiri (**Authentication > Emails**), masukkan alamat game dalam **URL Configuration**, kemudian tukar `SMTP` kepada `true` dalam `src/teras/config.ts`.
 
 `src/teras/gabung.ts` menggabungkan simpanan dua telefon. Log keluar menyimpan kemajuan ke akaun dahulu, kemudian mengosongkan telefon.
 
