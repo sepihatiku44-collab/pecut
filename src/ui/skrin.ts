@@ -1,6 +1,6 @@
 // Skrin, HUD dan mesej ringkas.
 import type { JenisKuasa } from '../teras/jenis.ts';
-import { G, nosTime } from '../teras/keadaan.ts';
+import { G, comboT, nosTime } from '../teras/keadaan.ts';
 import { $, clamp, num } from '../teras/util.ts';
 
 const SKRIN = ['hud', 'menu', 'over', 'paused', 'panel'] as const;
@@ -15,6 +15,11 @@ export function toast(a: string, b = '') {
   void t.offsetWidth;
   t.classList.add('on');
 }
+const TUTOR = [
+  ['Swipe left or right', 'Change lanes twice'],
+  ['Tap NITRO or swipe up', 'Nitro smashes through traffic'],
+  ['Dodge at the last moment', 'Near misses give points and nitro'],
+];
 /** Nilai terakhir yang ditulis, supaya DOM hanya disentuh apabila berubah. */
 const old: Record<string, string | number> = {};
 const put = (id: string, v: string) => {
@@ -38,12 +43,21 @@ const kuasa = (): Cip[] => {
   if (G.shield) c.push(['shield', 'Shield', 1]);
   if (G.dbl > 0) c.push(['dbl', 'Coins 2x', G.dbl / 10]);
   if (G.slow > 0) c.push(['slow', 'Slow motion', G.slow / 3.6]);
-  if (G.comboT > 0 && G.combo > 1) c.push(['combo', 'Combo', G.comboT / 4]);
+  if (G.comboT > 0 && G.combo > 1) c.push(['combo', 'Combo', G.comboT / comboT()]);
   return c;
 };
 export function hud() {
   put('score', num(G.score));
-  put('dist', num(G.dist) + ' m');
+  const masa = G.jenis === 'masa';
+  put('dist', masa ? G.masa.toFixed(1) + ' s' : num(G.dist) + ' m');
+  const gaya = masa ? (G.masa < 10 ? 'masa genting' : 'masa') : '';
+  if (old.gaya !== gaya) $('dist').className = String((old.gaya = gaya));
+  if (old.tutor !== G.tutor) {
+    old.tutor = G.tutor;
+    $('tutor').hidden = !G.tutor;
+    $('tutor').dataset.n = String(G.tutor);
+    $('tutor').innerHTML = G.tutor ? `<i></i><b>${TUTOR[G.tutor - 1][0]}</b><span>${TUTOR[G.tutor - 1][1]}</span>` : '';
+  }
   put('coins', num(G.coins));
   put('kmh', String(Math.round(G.v * 4.2)));
   const n = Math.round(G.boost > 0 ? (G.boost / nosTime()) * 100 : G.energy);

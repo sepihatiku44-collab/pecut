@@ -4,58 +4,108 @@ import { bosOff } from './bos.ts';
 import { reset } from './peraturan.ts';
 import { copOff } from './polis.ts';
 import { hide, pool } from './trafik.ts';
+import { seat } from '../kereta/pemain.ts';
+import { baiki } from '../kereta/rosak.ts';
 import { CARS } from '../kereta/senarai.ts';
 import { eye } from '../paparan/lukis.ts';
-import { B, G, HARGA, papar } from '../teras/keadaan.ts';
+import { semai } from '../teras/acak.ts';
+import { bijiCabaran, hariCabaran, keretaCabaran } from '../teras/cabaran.ts';
+import type { JenisPusingan } from '../teras/jenis.ts';
+import { B, G, HARGA, khas, papar } from '../teras/keadaan.ts';
 import { save, store } from '../teras/simpanan.ts';
 import { $, LANE, atur, clamp, num } from '../teras/util.ts';
 import { garage } from '../ui/garaj.ts';
 import { tawarHarian } from '../ui/harian.ts';
-import { segerak } from '../ui/papan.ts';
+import { catatRekod, segerak, tiketPusingan } from '../ui/papan.ts';
 import { show, toast } from '../ui/skrin.ts';
 
-export function start() {
+/** Kereta di garaj, untuk dikembalikan selepas cabaran harian. */
+let garajAsal: number | null = null;
+let hari = '';
+let tiket = '';
+const kembaliKereta = () => {
+  if (garajAsal !== null) papar.viewing = garajAsal;
+  garajAsal = null;
+};
+/** Syiling dibayar untuk kereta sendiri dan cabaran harian, bukan pandu uji. */
+const dibayar = () => G.jenis === 'harian' || save.cars.includes(papar.viewing);
+export function bayar() {
+  if (!dibayar()) return;
+  save.coins += G.coins - G.banked;
+  G.banked = G.coins;
+}
+export function start(jenis: JenisPusingan = 'biasa') {
   sound.wake();
+  kembaliKereta();
+  G.jenis = jenis;
+  semai(null);
+  if (jenis === 'harian') {
+    hari = hariCabaran();
+    garajAsal = papar.viewing;
+    papar.viewing = keretaCabaran(hari, CARS.length);
+    seat(papar.viewing);
+    semai(bijiCabaran(hari));
+  }
+  tiket = tiketPusingan();
   reset();
+  if (khas('mula')) G.energy = 100;
+  if (khas('perisai')) G.shield = 1;
+  if (jenis === 'biasa' && !save.tutor && !save.best) G.tutor = 1;
   G.mode = 'play';
   show('hud');
   eye.set(G.x, 2.6, 6);
-  toast(save.best ? 'Go!' : 'Swipe to dodge');
+  if (!G.tutor) toast(jenis === 'masa' ? '60 seconds!' : jenis === 'harian' ? CARS[papar.viewing].name : 'Go!');
 }
 export function finish() {
   G.mode = 'over';
-  const trial = !save.cars.includes(papar.viewing),
+  const trial = !dibayar(),
     s = Math.floor(G.score),
-    best = !trial && s > save.best;
-  if (!trial) {
-    save.coins += G.coins - G.banked;
-    G.banked = G.coins;
+    lama =
+      G.jenis === 'biasa' ? save.best : G.jenis === 'masa' ? save.bestMasa : save.cabaran?.hari === hari ? save.cabaran.skor : 0,
+    best = !trial && s > lama;
+  bayar();
+  if (best) {
+    if (G.jenis === 'biasa') save.best = s;
+    else if (G.jenis === 'masa') save.bestMasa = s;
+    else save.cabaran = { hari, skor: s };
   }
-  if (best) save.best = s;
+  if (!trial && G.jenis !== 'masa')
+    catatRekod({
+      tiket,
+      skor: s,
+      kereta: CARS[papar.viewing].name,
+      masa: Math.round(G.t * 10) / 10,
+      jarak: Math.round(G.dist),
+      nyaris: G.nearN,
+      rempuh: G.smashN,
+      syiling: G.coins,
+      hari: G.jenis === 'harian' ? hari : null,
+    });
   store();
   garage();
-  $('overT').textContent = best ? 'New record!' : 'Crashed!';
+  $('overT').textContent = best ? 'New record!' : G.habis ? "Time's up!" : 'Crashed!';
   $('total').textContent = num(s);
   $('sum').innerHTML = [
     ['Distance', num(G.dist) + ' m'],
     ['Coins', trial ? 'Test drive only' : '+' + num(G.coins)],
     ['Near misses', G.nearN],
     ['Smashes', G.smashN],
-    ['Best', num(save.best)],
+    [G.jenis === 'harian' ? 'Best today' : 'Best', num(Math.max(lama, best ? s : 0))],
   ]
     .map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`)
     .join('');
-  $('revive').hidden = trial || G.revived || save.coins < HARGA;
+  $('revive').hidden = G.jenis !== 'biasa' || trial || G.revived || save.coins < HARGA;
   $('revive').innerHTML = `Continue <i class="dot"></i>${HARGA}`;
-  void segerak(save.nama, save.best, CARS[papar.viewing].name);
+  void segerak(save.nama).catch(() => {});
   show('over');
 }
 /** Sambung pusingan sekali sahaja dengan membayar syiling. */
 export function revive() {
-  if (G.mode !== 'over' || G.revived || save.coins < HARGA || !save.cars.includes(papar.viewing)) return;
+  if (G.mode !== 'over' || G.jenis !== 'biasa' || G.revived || save.coins < HARGA || !save.cars.includes(papar.viewing)) return;
   save.coins -= HARGA;
   store();
   sound.wake();
+  baiki();
   for (const c of pool) hide(c);
   G.rows = [];
   copOff();
@@ -92,6 +142,9 @@ export function revive() {
 export function toMenu() {
   G.mode = 'menu';
   $('count').hidden = true;
+  kembaliKereta();
+  G.jenis = 'biasa';
+  semai(null);
   reset();
   G.x = 0;
   G.v = 0;

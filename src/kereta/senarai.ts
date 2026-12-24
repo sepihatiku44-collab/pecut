@@ -5,6 +5,7 @@ import type { SpecKereta } from '../teras/jenis.ts';
 export const CARS: SpecKereta[] = [
   {
     name: 'Sprint GT',
+    khas: ['mula', 'Starts with full nitro'],
     badan: 'coupe',
     cost: 0,
     col: '#e2520c',
@@ -19,6 +20,7 @@ export const CARS: SpecKereta[] = [
   },
   {
     name: 'Eagle',
+    khas: ['padu', 'Double points for smashes'],
     badan: 'otot',
     cost: 300,
     col: '#f2b705',
@@ -34,6 +36,7 @@ export const CARS: SpecKereta[] = [
   },
   {
     name: 'Typhoon',
+    khas: ['magnet', 'Magnets last 50% longer'],
     badan: 'enjinTengah',
     cost: 600,
     col: '#0f7fa8',
@@ -48,6 +51,7 @@ export const CARS: SpecKereta[] = [
   },
   {
     name: 'Tiger',
+    khas: ['tahan', 'Cones and potholes do nothing'],
     badan: 'sedanLumba',
     cost: 1000,
     col: '#e87400',
@@ -65,6 +69,7 @@ export const CARS: SpecKereta[] = [
   },
   {
     name: 'Shark',
+    khas: ['perisai', 'Starts with a shield'],
     badan: 'gt',
     cost: 1500,
     col: '#56656f',
@@ -79,6 +84,7 @@ export const CARS: SpecKereta[] = [
   },
   {
     name: 'Breeze',
+    khas: ['cas', 'Nitro charges itself faster'],
     badan: 'elektrik',
     cost: 2200,
     col: '#e9edf0',
@@ -93,6 +99,7 @@ export const CARS: SpecKereta[] = [
   },
   {
     name: 'Bolt',
+    khas: ['nyaris', 'Near misses fill double nitro'],
     badan: 'trek',
     cost: 3000,
     col: '#7ddc1f',
@@ -108,6 +115,7 @@ export const CARS: SpecKereta[] = [
   },
   {
     name: 'Thunder',
+    khas: ['combo', 'Combos last 2 seconds longer'],
     badan: 'baji',
     cost: 4000,
     col: '#3a22c9',
@@ -123,6 +131,7 @@ export const CARS: SpecKereta[] = [
   },
   {
     name: 'Dragon',
+    khas: ['api', 'Smashes extend nitro'],
     badan: 'naga',
     cost: 5500,
     col: '#8c0714',
@@ -140,6 +149,7 @@ export const CARS: SpecKereta[] = [
   },
   {
     name: 'Meteor',
+    khas: ['hadiah', 'Power-ups appear more often'],
     badan: 'retro',
     cost: 7500,
     col: '#ff3b1f',
@@ -155,6 +165,7 @@ export const CARS: SpecKereta[] = [
   },
   {
     name: 'Eclipse',
+    khas: ['hantu', 'Police give up sooner'],
     badan: 'hiper',
     cost: 10000,
     col: '#14161c',
@@ -171,6 +182,7 @@ export const CARS: SpecKereta[] = [
   },
   {
     name: 'Chili',
+    khas: ['syiling', 'Every 4th coin counts double'],
     badan: 'hatch',
     cost: 800,
     col: '#ffb912',
@@ -186,6 +198,7 @@ export const CARS: SpecKereta[] = [
   },
   {
     name: 'Pulse',
+    khas: ['pulih', 'New shield every 2.5 km'],
     badan: 'hyper',
     cost: 12000,
     col: '#0d4fe0',

@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' __PAPAN__; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Speed: endless racing</title>
 <meta name="claude:search" content="Speed is a 3D endless racing game for phones, made with Three.js. Swipe left and right to weave a sports car through highway traffic, collect coins, use nitro to smash through cars, and pick up magnets and shields. A road boss, police chases and roadworks get in the way. Coins buy original cars, paint and upgrades in the garage. A lane-dodging endless runner with cars.">
@@ -43,6 +45,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @keyframes pop{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1.08)}75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px)}}
 #power{display:flex;gap:8px;justify-content:center;margin-top:8px;min-height:44px}#power span{position:relative;display:flex;align-items:center;justify-content:center;gap:3px;min-width:46px;height:42px;padding:0 8px 6px;background:#24103acc;border-radius:8px;overflow:hidden;color:var(--k)}#power svg{width:24px;height:24px;fill:currentColor}#power b{font-size:24px;line-height:1;color:#fff}#power i{position:absolute;left:0;bottom:0;height:6px;width:var(--w,100%);background:var(--k)}
 #power .magnet{--k:#ff6f88}#power .shield{--k:#38d6e8}#power .dbl{--k:#ffd23a}#power .slow{--k:#c3a5ff}#power .combo{--k:#ff9a4d}
+#dist.masa{display:inline-block;margin-top:4px;font:italic 800 34px/1 "Saira Extra Condensed",system-ui;font-variant-numeric:tabular-nums;background:#24103acc;border-radius:8px;padding:4px 12px}#dist.genting{background:var(--hot)}
+#tutor{align-self:center;margin-top:10vh;text-align:center;background:#24103ad9;border-radius:12px;padding:12px 18px;max-width:300px}#tutor b{display:block;font-size:34px;line-height:1}#tutor span{font-size:19px}#tutor i{display:block;width:26px;height:26px;margin:0 auto 8px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 6px #ffd23a55;animation:leret 1.3s infinite ease-in-out alternate}#tutor[data-n="2"] i{animation-name:angkat}#tutor[data-n="3"] i{animation-duration:.6s}@keyframes leret{from{transform:translateX(-70px)}to{transform:translateX(70px)}}@keyframes angkat{from{transform:translateY(6px)}to{transform:translateY(-6px) scale(1.25)}}
 #bos{width:min(300px,80%);align-self:center;margin-top:6px;text-align:center}#bos b{font-size:22px;line-height:1;text-shadow:0 2px 0 #24103a,0 0 8px #24103a}#bos i{display:block;height:12px;border:2px solid #fff;border-radius:7px;background:linear-gradient(90deg,var(--hot) var(--w,100%),#24103acc 0)}
 #count{position:absolute;left:0;right:0;top:30%;text-align:center;font-size:150px;line-height:1;text-shadow:0 6px 0 #24103a,0 0 24px #24103a;animation:kira .7s ease-out}@keyframes kira{from{transform:scale(1.5);opacity:.2}40%{transform:none;opacity:1}}
 .kiri .bottom{flex-direction:row-reverse}.kiri .speed{text-align:right}
@@ -54,7 +58,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style>
 <section id="hud" class="screen" hidden>
   <div class="top"><button id="pause" aria-label="Pause"><i></i></button><div class="score"><b id="score">0</b><span id="dist">0 m</span></div><div class="coins"><b><i class="dot"></i><span id="coins">0</span></b></div></div>
-  <div id="bos" hidden><b>Road boss</b><i></i></div><div id="power"></div><div id="toast" class="big" role="status"></div><div id="count" class="big" role="status" hidden></div>
+  <div id="bos" hidden><b>Road boss</b><i></i></div><div id="power"></div><div id="tutor" role="status" hidden></div><div id="toast" class="big" role="status"></div><div id="count" class="big" role="status" hidden></div>
   <div class="bottom"><div class="speed"><b id="kmh">0</b>km/h</div><button id="nitro" style="--n:0"><span class="big">NITRO</span></button></div>
 </section>
 <style>
@@ -76,9 +80,15 @@ h1{font-size:clamp(50px,16vw,84px)!important}
 #menu .go{min-height:62px;font-size:30px;background:var(--sun);color:var(--ink);white-space:nowrap}#menu #buy{background:#fff;font-size:26px;padding:0 6px}#buy:disabled{opacity:.6}#ups button{min-height:66px!important;padding:6px!important}
 .tabs{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#menu .tabs button{margin:0;padding:0 10px}
 #pickcar #semua{height:auto;min-height:36px;background:none;display:inline-block;padding:0 12px;font-size:17px;text-decoration:underline;text-underline-offset:3px}#pickcar #semua span{white-space:nowrap}
-#tabs{display:grid;grid-template-columns:repeat(3,1fr);background:#24103acc;border-radius:8px;padding:4px;gap:4px}#tabs button{min-height:44px;border-radius:6px;background:none;font-size:18px}#tabs [aria-selected=true]{background:#fff;color:var(--ink)}
+#tabs{display:grid;grid-template-columns:repeat(4,auto);background:#24103acc;border-radius:8px;padding:4px;gap:4px}#tabs button{min-height:44px;border-radius:6px;background:none;font-size:18px}#tabs [aria-selected=true]{background:#fff;color:var(--ink)}
 #isi{height:94px;display:grid;align-items:center}#stats{font-size:17px!important}#stats i{height:9px!important}#paints button{font-size:15px!important;width:52px!important;height:70px!important}#paints .dot,#ups .dot{width:.7em;height:.7em;display:inline-block;margin:0 3px 0 0;border:0;vertical-align:-.04em;background:var(--sun);box-shadow:none}#paints span{white-space:nowrap}#paints .yakin span{background:var(--sun);color:var(--ink);text-shadow:none;border-radius:4px;padding:0 5px}
 #ups button{height:94px}#ups em{display:block;font-style:normal;font-size:15px;white-space:nowrap}#ups .yakin{background:var(--sun);color:var(--ink);opacity:1}#ups .yakin small{color:var(--ink)}#ups .yakin u i{background:#24103a44}#ups .yakin u i.on{background:var(--ink)}#menu #buy.yakin{background:var(--air)}
+#stats p{grid-column:1/-1;margin:2px 0 0;text-align:center;font-size:18px;color:var(--sun)}
+#alat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#alat button{background:#24103acc;border-radius:8px;height:94px;padding:6px;font-size:16px}#alat b{display:block;font-size:26px;line-height:1.1;white-space:nowrap}#alat small{font-size:15px;color:var(--sun)}
+.row #mod{flex:0 0 92px;min-height:62px;font-size:20px}
+.mod{display:block;width:100%;background:#3b2358;border-radius:8px;padding:10px 12px;margin-bottom:8px;text-align:left;overflow:hidden}.mod b{display:block;font-size:30px;line-height:1}.mod span{display:block;font-size:17px;margin:3px 0}.mod small{font-size:16px;color:var(--sun)}.mod img{float:right;width:104px;height:auto;margin:-4px -6px 0 6px;border-radius:6px}
+.pilihan{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.pilihan button{background:#3b2358;border-radius:8px;min-height:70px;padding:8px;border:3px solid transparent}.pilihan [aria-pressed=true]{border-color:var(--sun)}.pilihan b{display:block;font-size:25px;line-height:1}.pilihan small{font-size:16px}.pilihan .yakin{background:var(--sun);color:var(--ink)}
+.dua{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#24103acc;border-radius:8px;padding:4px;margin-bottom:8px}.dua button{min-height:44px;border-radius:6px;background:none;font-size:18px}.dua [aria-pressed=true]{background:#fff;color:var(--ink)}
 #harian.ada{background:var(--sun)!important;color:var(--ink)}
 #harian7{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}#harian7 div{background:#3b2358;border-radius:8px;padding:8px 2px;text-align:center;border:3px solid transparent}#harian7 div:last-child{grid-column:span 2}#harian7 small{display:block;font-size:15px}#harian7 .dot{margin:0 3px 0 0;font-size:20px}#harian7 b{font-size:28px;line-height:1.1}#harian7 .kini{border-color:var(--sun)}#harian7 .dah{opacity:.5}#ambil{background:var(--air)!important}
 .mutu{grid-template-columns:1fr!important;cursor:default!important}.mutu div{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#24103acc;border-radius:8px;padding:4px}.mutu button{min-height:44px;border-radius:6px;background:none;font-size:17px;padding:0}.mutu [aria-pressed=true]{background:#fff;color:var(--ink)}
@@ -88,8 +98,8 @@ h1{font-size:clamp(50px,16vw,84px)!important}
 </style>
 <section id="menu" class="screen">
   <header><h1>Speed</h1><div class="coins"><b><i class="dot"></i><span id="bank">0</span></b><span id="best"></span></div><div class="tabs"><button id="tetapan">Settings</button><button id="misi">Missions 0/3</button><button id="harian">Daily</button><button id="papan" hidden>Scores</button><button id="pasang" hidden>Install</button></div></header>
-  <div class="dock"><div id="pickcar"><button id="prev" aria-label="Previous car"><i></i></button><div><b id="carName"></b><button id="semua"><span id="carNo"></span></button></div><button id="next" aria-label="Next car"><i></i></button></div><div id="tabs" role="tablist"><button role="tab" data-t="stats">Stats</button><button role="tab" data-t="paints">Paint</button><button role="tab" data-t="ups">Upgrades</button></div>
-  <div id="isi"><div id="stats"></div><div id="paints" role="group" aria-label="Car colour" hidden></div><div id="ups" hidden></div></div><div class="row"><button class="go" id="buy" hidden></button><button class="go" id="play" disabled>Loading…</button></div></div>
+  <div class="dock"><div id="pickcar"><button id="prev" aria-label="Previous car"><i></i></button><div><b id="carName"></b><button id="semua"><span id="carNo"></span></button></div><button id="next" aria-label="Next car"><i></i></button></div><div id="tabs" role="tablist"><button role="tab" data-t="stats">Stats</button><button role="tab" data-t="paints">Paint</button><button role="tab" data-t="alat">Parts</button><button role="tab" data-t="ups">Upgrades</button></div>
+  <div id="isi"><div id="stats"></div><div id="paints" role="group" aria-label="Car colour" hidden></div><div id="alat" hidden></div><div id="ups" hidden></div></div><div class="row"><button class="go" id="buy" hidden></button><button class="go" id="play" disabled>Loading…</button><button id="mod">Modes</button></div></div>
 </section>
 <style>
 .card{align-items:center;justify-content:center;background:#24103ab8;padding:22px}.card>div{width:min(380px,100%);display:grid;gap:14px;text-align:center}
@@ -102,9 +112,9 @@ h1{font-size:clamp(50px,16vw,84px)!important}
 #borang{margin-top:12px;font-size:16px}#borang .row{margin-top:6px}#nama{flex:2;font:inherit;font-size:20px;min-height:48px;border:0;border-radius:8px;padding:0 12px;color:var(--ink);background:#fff;-webkit-user-select:text;user-select:text}
 </style>
 <section id="panel" class="screen card" hidden><div><h2 id="pT"></h2><div id="pB" class="scroll"></div><button class="go" id="tutup">Close</button></div></section>
-<section id="over" class="screen card" hidden><div><h2 id="overT">Crashed!</h2><div><span>Score</span><div id="total" class="big"></div></div><dl id="sum"></dl><button class="go" id="revive" hidden></button><button class="go" id="again">Play again</button><div class="row"><button id="home">Garage</button><button id="papan2" hidden>Leaderboard</button></div></div></section>
+<section id="over" class="screen card" hidden><div><h2 id="overT">Crashed!</h2><div><span>Score</span><div id="total" class="big"></div></div><dl id="sum"></dl><button class="go" id="revive" hidden></button><button class="go" id="again">Play again</button><div class="row"><button id="home">Garage</button><button id="papan2" hidden>Scores</button><button id="kongsi">Share</button></div></div></section>
 <section id="paused" class="screen card" hidden><div><h2>Paused</h2><button class="go" id="resume">Resume</button><div class="row"><button class="mute">Sound: on</button><button id="tetapan2">Settings</button><button id="quit">Garage</button></div></div></section>
-<script>addEventListener('error',()=>{if(!window.ready)document.getElementById('play').textContent='Failed to load. Refresh the page.'},true)</script>
+<script src="mula.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

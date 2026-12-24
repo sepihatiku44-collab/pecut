@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { cpSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import * as esbuild from 'esbuild';
+import { PAPAN } from '../src/teras/config.ts';
 
 const pantau = process.argv.includes('--pantau');
 const akar = join(import.meta.dirname, '..'),
@@ -25,6 +26,7 @@ const pilihan: esbuild.BuildOptions = {
 };
 
 if (pantau) {
+  isi('index.html', { __PAPAN__: `${PAPAN.url} ws: http:` });
   rmSync(join(dist, 'sw.js')); // tanpa simpanan luar talian semasa membangun
   const ctx = await esbuild.context(pilihan);
   await ctx.watch();
@@ -33,7 +35,7 @@ if (pantau) {
 } else {
   const { metafile } = await esbuild.build(pilihan);
   const app = relative(dist, join(process.cwd(), Object.keys(metafile!.outputs)[0]));
-  isi('index.html', { 'src="app.js"': `src="${app}"` });
+  isi('index.html', { 'src="app.js"': `src="${app}"`, __PAPAN__: PAPAN.url });
 
   // sw.js menyenaraikan setiap fail, dan versinya ialah cap jari kandungan: berubah hanya jika laman berubah
   const fail = readdirSync(dist, { recursive: true, encoding: 'utf8' })

@@ -14,11 +14,30 @@ export let save: Simpanan = {
   cars: [0],
   up: { nitro: 0, magnet: 0, bonus: 0 },
   mute: false,
-  set: { q: 'auto', music: 100, fx: 100, big: false, left: false, shake: !matchMedia('(prefers-reduced-motion:reduce)').matches },
+  set: {
+    q: 'auto',
+    music: 100,
+    fx: 100,
+    big: false,
+    left: false,
+    shake: !matchMedia('(prefers-reduced-motion:reduce)').matches,
+    getar: true,
+  },
+  bestMasa: 0,
+  alat: { rim: 0, sayap: 0, jalur: 0 },
+  milik: { rim: [0], sayap: [0, 1], jalur: [0, 1] },
 };
 try {
   const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Simpanan> | null;
-  if (s) save = { ...save, ...s, up: { ...save.up, ...s.up }, set: { ...save.set, ...s.set } };
+  if (s)
+    save = {
+      ...save,
+      ...s,
+      up: { ...save.up, ...s.up },
+      set: { ...save.set, ...s.set },
+      alat: { ...save.alat, ...s.alat },
+      milik: { ...save.milik, ...s.milik },
+    };
 } catch {
   /* storan tidak tersedia */
 }

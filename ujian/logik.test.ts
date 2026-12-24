@@ -4,6 +4,8 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { CARS } from '../src/kereta/senarai.ts';
+import { acak, semai, semaiBaris } from '../src/teras/acak.ts';
+import { bijiCabaran, hariCabaran, keretaCabaran } from '../src/teras/cabaran.ts';
 import { HARIAN, kiraHarian } from '../src/teras/harian.ts';
 import type { Simpanan } from '../src/teras/jenis.ts';
 import { HADIAH, buatMisi, hariIni, kira, semak, teksMisi } from '../src/teras/misi.ts';
@@ -18,7 +20,10 @@ const simpanan = (): Simpanan => ({
   cars: [0],
   up: { nitro: 0, magnet: 0, bonus: 0 },
   mute: false,
-  set: { q: 'auto', music: 100, fx: 100, big: false, left: false, shake: true },
+  set: { q: 'auto', music: 100, fx: 100, big: false, left: false, shake: true, getar: true },
+  bestMasa: 0,
+  alat: { rim: 0, sayap: 0, jalur: 0 },
+  milik: { rim: [0], sayap: [0, 1], jalur: [0, 1] },
 });
 
 test('misi: tiga jenis berbeza setiap hari, sama untuk semua pemain', () => {
@@ -73,6 +78,25 @@ test('kereta: nama unik, harga munasabah, dan setiap satu ada gambar', () => {
     assert.ok(existsSync(join(import.meta.dirname, `../laman/icons/cars/${i}.webp`)), `${c.name}: tiada gambar ${i}.webp`);
   }
   assert.equal(readdirSync(join(import.meta.dirname, '../laman/icons/cars')).length, CARS.length);
+});
+
+test('cabaran harian: hari Malaysia, giliran kereta penuh, dan nombor rawak yang sama', () => {
+  assert.equal(hariCabaran(new Date('2026-12-24T15:59:59Z')), '2026-12-24');
+  assert.equal(hariCabaran(new Date('2026-12-24T16:00:00Z')), '2026-12-25');
+  const kereta = Array.from({ length: CARS.length }, (_, i) =>
+    keretaCabaran(hariCabaran(new Date(Date.UTC(2027, 0, 1 + i))), CARS.length),
+  );
+  assert.equal(new Set(kereta).size, CARS.length);
+  const urutan = (hari: string) => {
+    semai(bijiCabaran(hari));
+    const o = [acak(), acak()];
+    semaiBaris();
+    o.push(acak());
+    semai(null);
+    return o;
+  };
+  assert.deepEqual(urutan('2027-01-01'), urutan('2027-01-01'));
+  assert.notDeepEqual(urutan('2027-01-01'), urutan('2027-01-02'));
 });
 
 test('papan skor: nama dibersihkan', () => {

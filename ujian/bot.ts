@@ -52,11 +52,13 @@ const pelayar = await chromium.launch({
 const ralat: string[] = [];
 const pantau = (p: Page) => {
   p.on('pageerror', (e) => ralat.push(e.message));
-  p.on('response', (r) => r.status() >= 400 && ralat.push(`${r.status()} ${r.url()}`));
+  p.on('console', (m) => /Content.Security.Policy/i.test(m.text()) && ralat.push(m.text()));
+  p.on('response', (r) => r.status() >= 400 && !r.url().endsWith('speed_tukar_nama') && ralat.push(`${r.status()} ${r.url()}`));
 };
 
 // ---------------------------------------------------------------- permainan
 const konteks = await pelayar.newContext({ viewport: { width: 360, height: 640 }, serviceWorkers: 'block' });
+await konteks.route('**/rest/v1/rpc/*', (r) => r.abort());
 const hal = await konteks.newPage();
 pantau(hal);
 await hal.addInitScript(() => {
@@ -73,7 +75,7 @@ await hal.addInitScript(() => {
   localStorage['pecut-v1'] ??= JSON.stringify({ coins: 1000, best: 1, masuk: { hari: '2000-01-01', kali: 5 } });
 });
 await hal.goto(url + '?debug');
-await hal.waitForFunction('window.ready', null, { timeout: 120_000 });
+await hal.waitForFunction(() => window.ready, null, { timeout: 120_000 });
 
 await hal.evaluate(() => {
   const w = window as unknown as Ujian,
@@ -265,48 +267,225 @@ semak('Beban lukisan dalam trafik padat', beban.paling <= 48, `paling banyak ${b
 semak('Neon tidak mengubah adegan asal', beban.pulih);
 await hal.click('#home');
 
+// alat ganti
+await hal.evaluate(() => ((window as unknown as Ujian).dbg.save.coins += 5000));
+await hal.click('[data-t=alat]');
+await hal.click('#alat [data-k=sayap]');
+await hal.click('.pilihan [data-i="4"]');
+const belumBeli = (await simpanan()).alat.sayap === 0;
+await hal.click('.pilihan [data-i="4"]');
+semak('Alat ganti dibeli selepas disahkan, kemudian dipasang', belumBeli && (await simpanan()).alat.sayap === 4);
+await hal.click('#tutup');
+await hal.click('#alat [data-k=jalur]');
+for (const i of [2, 3, 4, 5]) for (let n = 0; n < 2; n++) await hal.click(`.pilihan [data-i="${i}"]`);
+await hal.click('#tutup');
+const dibina = await hal.evaluate(() => {
+  const { CARS, browse, draw, save } = (window as unknown as Ujian).dbg;
+  let n = 0;
+  for (let rim = 0; rim < 5; rim++) {
+    save.alat = { rim, sayap: rim, jalur: rim + 1 };
+    for (const _ of CARS) {
+      browse(1);
+      draw(0.016);
+      n++;
+    }
+  }
+  save.alat = { rim: 0, sayap: 0, jalur: 0 };
+  browse(0);
+  return n;
+});
+semak('Semua alat ganti boleh dipasang pada semua kereta', dibina === 65);
+
+// mod
+const mod = await hal.evaluate(() => {
+  const w = window as unknown as Ujian,
+    { G, papar, pool, save, start, step, finish, toMenu } = w.dbg,
+    jalan = (biji: number, nitro: boolean) => {
+      w.biji(biji);
+      start('harian');
+      const o: string[] = [];
+      let akhir = 0;
+      for (let n = 0; n < 60 * 25; n++) {
+        G.safe = 9;
+        step(1 / 60);
+        w.bot(nitro);
+        for (const c of pool)
+          if (c.on && c.id > akhir) {
+            akhir = c.id;
+            o.push(c.f.kind + c.lane);
+          }
+      }
+      return o.slice(0, 40).join();
+    },
+    kereta = papar.viewing;
+  const sama = jalan(1, false) === jalan(2, true);
+  G.mode = 'dead';
+  finish();
+  const harian = save.cabaran?.skor ?? 0;
+  toMenu();
+  const pulih = papar.viewing === kereta;
+  const masa: number[] = [];
+  for (let i = 0; i < 6; i++) {
+    w.biji(i);
+    start('masa');
+    let n = 0;
+    while (!G.habis && n++ < 60 * 400) {
+      step(1 / 60);
+      if (i % 2) w.bot(true);
+    }
+    masa.push(G.habis ? Math.round(G.t) : -1);
+    finish();
+  }
+  toMenu();
+  return { sama, harian, pulih, masa, bestMasa: save.bestMasa };
+});
+semak('Cabaran harian memberi trafik yang sama kepada semua', mod.sama);
+semak('Cabaran harian disimpan dan kereta garaj dipulangkan', mod.harian > 0 && mod.pulih);
+semak(
+  'Time Attack sentiasa berakhir kerana masa',
+  mod.masa.every((t) => t > 10 && t < 300) && mod.bestMasa > 0,
+  `${mod.masa.join(', ')} saat`,
+);
+
+const tutor = await hal.evaluate(() => {
+  const w = window as unknown as Ujian,
+    { G, boost, hud, move, save, start, step, toMenu } = w.dbg,
+    best = save.best,
+    o: number[] = [];
+  save.best = 0;
+  save.tutor = false;
+  start();
+  const lari = (s: number) => {
+    for (let n = 0; n < 60 * s; n++) step(1 / 60);
+    hud();
+    o.push(G.tutor);
+  };
+  lari(5);
+  move(1);
+  move(-1);
+  lari(1);
+  boost();
+  lari(1);
+  for (let n = 0; n < 60 * 14; n++) {
+    G.safe = 9;
+    step(1 / 60);
+  }
+  o.push(G.tutor);
+  save.best = best;
+  const siap = !!save.tutor;
+  toMenu();
+  return { urutan: o.join(''), siap };
+});
+semak('Tutorial berjalan mengikut langkah', tutor.urutan === '1230' && tutor.siap, tutor.urutan);
+
+const rosak = await hal.evaluate(() => {
+  const { G, draw, kad, papar, reset, start } = (window as unknown as Ujian).dbg,
+    x = () => {
+      let m = -9;
+      for (const c of papar.cur!.car.children) {
+        const p = (c as unknown as { geometry?: { attributes: { position: { array: ArrayLike<number> } } } }).geometry?.attributes
+          .position.array;
+        if (p) for (let i = 0; i < p.length; i += 3) m = Math.max(m, p[i]);
+      }
+      return m;
+    };
+  const baharu = x();
+  start('masa');
+  (window as unknown as Ujian).dbg.die();
+  draw(0.016);
+  const kemik = x();
+  reset();
+  const pulih = x();
+  G.score = 1234;
+  const k = kad(),
+    d = k.getContext('2d')!.getImageData(540, 560, 1, 1).data;
+  (window as unknown as Ujian).dbg.toMenu();
+  return { baharu, kemik, pulih, kad: k.width === 1080 && d[3] === 255 };
+});
+semak('Kereta kemik selepas langgar dan dibaiki semula', rosak.kemik < rosak.baharu - 0.05 && rosak.pulih === rosak.baharu);
+semak('Kad kongsi boleh dilukis', rosak.kad);
+
 // papan skor: pelayan tiruan, supaya ujian tidak menulis ke pangkalan data sebenar
+interface Hantaran {
+  p_kunci: string;
+  p_nama: string;
+  p_skor: number;
+  p_tiket: string;
+  p_masa: number;
+  p_hari: string | null;
+}
 const rekod = new Map([['lain', { id: 'lain', nama: 'Siti', skor: 999_999, kereta: 'Pulse' }]]);
-const hantaran: { p_kunci: string; p_nama: string; p_skor: number; p_kereta: string }[] = [];
+const hantaran: Hantaran[] = [];
+const main = (jenis: 'biasa' | 'harian', skor: number) =>
+  hal.evaluate(
+    ([jenis, skor]) => {
+      const { G, finish, start, step, toMenu } = (window as unknown as Ujian).dbg;
+      start(jenis as 'biasa');
+      for (let n = 0; n < 120; n++) step(1 / 60);
+      G.score = skor as number;
+      G.mode = 'dead';
+      finish();
+      toMenu();
+    },
+    [jenis, skor] as const,
+  );
+await main('biasa', 5000);
+semak('Skor tanpa tiket pelayan tidak disimpan untuk papan', await hal.evaluate(() => !localStorage['pecut-papan']));
+let tiketDiminta = 0;
+await konteks.unroute('**/rest/v1/rpc/*');
 await konteks.route('**/rest/v1/rpc/*', async (r) => {
   const q = r.request(),
     kepala = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
   if (q.method() === 'OPTIONS') return r.fulfill({ status: 200, headers: kepala });
-  const isi = q.postDataJSON();
-  if (q.url().endsWith('speed_teratas'))
-    return r.fulfill({ headers: kepala, json: [...rekod.values()].sort((a, b) => b.skor - a.skor) });
+  const isi = q.postDataJSON(),
+    ke = q.url().split('/').pop();
+  if (ke === 'speed_mula') {
+    tiketDiminta++;
+    return r.fulfill({ headers: kepala, json: '1700000000.' + 'a'.repeat(32) });
+  }
+  if (ke === 'speed_teratas') return r.fulfill({ headers: kepala, json: [...rekod.values()].sort((a, b) => b.skor - a.skor) });
+  if (ke === 'speed_teratas_harian') return r.fulfill({ headers: kepala, json: [] });
+  if (ke === 'speed_tukar_nama')
+    return isi.p_nama === 'Lucah'
+      ? r.fulfill({ status: 400, headers: kepala, json: { code: '22023', message: 'nama_ditolak' } })
+      : r.fulfill({ headers: kepala, json: isi.p_nama });
   hantaran.push(isi);
-  rekod.set('saya', { id: 'saya', nama: isi.p_nama, skor: isi.p_skor, kereta: isi.p_kereta });
+  if (isi.p_hari === null) rekod.set('saya', { id: 'saya', nama: isi.p_nama, skor: isi.p_skor, kereta: isi.p_kereta });
   return r.fulfill({ headers: kepala, json: [{ id: 'saya', kedudukan: 2 }] });
 });
+await main('biasa', 100); // meminta tiket
+await hal.waitForTimeout(300);
+await main('biasa', 7000);
+await hal.waitForTimeout(300);
+semak('Tiada skor dihantar sebelum pemain menyertai', hantaran.length === 0 && tiketDiminta === 1);
 await hal.click('#papan');
 await hal.waitForSelector('#nama');
-semak('Papan skor tidak menghantar apa-apa sebelum pemain menyertai', hantaran.length === 0);
+await hal.fill('#nama', 'Lucah');
+await hal.click('#borang button');
+await hal.waitForFunction(() => document.querySelector('#status')?.textContent?.includes('not allowed'), null, { polling: 50 });
+semak('Nama yang ditolak pelayan tidak disimpan', !(await simpanan()).nama && hantaran.length === 0);
 await hal.fill('#nama', 'Ali <3');
 await hal.click('#borang button');
 await hal.waitForSelector('.saya');
 if (process.env.GAMBAR) await hal.screenshot({ path: process.env.GAMBAR });
 semak(
-  'Skor dihantar selepas menyertai',
+  'Skor bertiket dihantar selepas menyertai',
   hantaran.length === 1 &&
     hantaran[0].p_nama === 'Ali 3' &&
-    Number.isInteger(hantaran[0].p_skor) &&
+    hantaran[0].p_skor === 7000 &&
+    hantaran[0].p_tiket.length === 43 &&
+    hantaran[0].p_masa === 2 &&
     (await hal.textContent('#tempat')) === 'Your rank: #2',
 );
+await hal.click('[data-h="1"]');
+await hal.waitForFunction(() => document.querySelector('#pB')?.textContent?.includes('Nobody'), null, { polling: 50 });
 await hal.click('#tutup');
-await hal.evaluate(() => {
-  const { G, finish, save, start } = (window as unknown as Ujian).dbg;
-  start();
-  G.score = save.best + 5000;
-  G.mode = 'dead';
-  finish();
-});
+await main('harian', 9000);
 await hal.waitForTimeout(300);
 semak(
-  'Rekod baharu dihantar sendiri dengan kunci yang sama',
-  hantaran.length === 2 && hantaran[1].p_kunci === hantaran[0].p_kunci,
+  'Skor cabaran harian dihantar dengan harinya dan kunci yang sama',
+  hantaran.length === 2 && /^\d{4}-\d\d-\d\d$/.test(hantaran[1].p_hari ?? '') && hantaran[1].p_kunci === hantaran[0].p_kunci,
 );
-await hal.click('#home');
 
 await hal.click('#play');
 await hal.click('#pause');
@@ -332,9 +511,10 @@ await konteks.close();
 // ---------------------------------------------------------------- tanpa internet
 const luar = await pelayar.newContext({ viewport: { width: 360, height: 640 } }),
   hal2 = await luar.newPage();
+await luar.route('**/rest/v1/rpc/*', (r) => r.abort());
 pantau(hal2);
 await hal2.goto(url);
-await hal2.waitForFunction('window.ready', null, { timeout: 120_000 });
+await hal2.waitForFunction(() => window.ready, null, { timeout: 120_000 });
 await hal2.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 60_000 });
 await new Promise((siap) => {
   pelayan.close(siap);
@@ -343,10 +523,12 @@ await new Promise((siap) => {
 await hal2.reload({ waitUntil: 'commit' });
 semak(
   'Boleh dimainkan tanpa internet',
-  await hal2.waitForFunction('window.ready', null, { timeout: 120_000 }).then(
-    () => true,
-    () => false,
-  ),
+  await hal2
+    .waitForFunction(() => window.ready, null, { timeout: 120_000 })
+    .then(
+      () => true,
+      () => false,
+    ),
 );
 semak('Tiada ralat dalam pelayar', ralat.length === 0, ralat.slice(0, 3).join(' | '));
 

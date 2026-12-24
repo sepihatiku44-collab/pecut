@@ -14,7 +14,7 @@ export const dekat = (e: Event, pemilih: string) => (e.target instanceof Element
 /** Object.assign yang menyemak nama dan jenis medan. */
 export const atur = <T extends object>(o: T, v: Partial<T>): T => Object.assign(o, v);
 
-export const pick = <T>(a: readonly T[]): T => a[Math.floor(Math.random() * a.length)];
+export const pick = <T>(a: readonly T[], r = Math.random): T => a[Math.floor(r() * a.length)];
 export const LANE = 3.2;
 export const laneX = (l: number) => (l - 1.5) * LANE;
 export const num = (n: number) => Math.floor(n).toLocaleString('en-MY');

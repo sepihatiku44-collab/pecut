@@ -4,16 +4,19 @@ import { POWER, coins, gifts } from './barang.ts';
 import { bosOff, bosStep } from './bos.ts';
 import { copOff, copStep } from './polis.ts';
 import { fling, hide, pool, spawnRow, spawnWorks } from './trafik.ts';
+import { baiki, rosakkan } from '../kereta/rosak.ts';
 import { CARS } from '../kereta/senarai.ts';
 import { SEG, THEMES, segs, setTheme, toll } from '../paparan/dunia.ts';
 import { burst } from '../paparan/kesan.ts';
 import { rig } from '../paparan/pemapar.ts';
-import { B, BONUS, FLOW, G, HIT_X, MAGNET, P, cruise, nosTime, papar } from '../teras/keadaan.ts';
-import { catat, save } from '../teras/simpanan.ts';
+import { getar } from '../teras/getar.ts';
+import { B, BONUS, FLOW, G, HIT_X, MAGNET, P, aras, comboT, cruise, khas, nosTime, papar } from '../teras/keadaan.ts';
+import { catat, save, store } from '../teras/simpanan.ts';
 import { $, atur, clamp, laneX, lerp, smoothstep } from '../teras/util.ts';
 import { toast } from '../ui/skrin.ts';
 
 export function reset() {
+  baiki();
   atur(G, {
     t: 0,
     dist: 0,
@@ -47,6 +50,12 @@ export function reset() {
     copAt: 2300,
     revived: false,
     banked: 0,
+    masa: 60,
+    habis: false,
+    tutor: 0,
+    tutorN: 0,
+    coinN: 0,
+    shieldAt: 2500,
   });
   copOff();
   bosOff();
@@ -73,25 +82,34 @@ export function move(d: number) {
     const gap = (-ahead.z - ahead.f.len / 2 - 2.1) / (ahead.still ? G.v : G.v - FLOW);
     if (gap > 0 && gap < 0.62) {
       G.combo = G.comboT > 0 ? G.combo + 1 : 1;
-      G.comboT = 4;
+      G.comboT = comboT();
       G.nearN++;
       catat('near');
       const p = 100 * G.combo;
       G.score += p;
-      G.energy = Math.min(100, G.energy + 14);
+      G.energy = Math.min(100, G.energy + (khas('nyaris') ? 28 : 14));
+      if (G.jenis === 'masa') G.masa += tambahMasa();
+      if (G.tutor === 3) G.tutorN++;
+      getar(25);
       toast(G.combo > 1 ? `Near miss! x${G.combo}` : 'Near miss!', `+${p}`);
       sound.near();
     }
   }
   G.lane = to;
+  if (G.tutor === 1) G.tutorN++;
   sound.swipe();
 }
+/** Time Attack: masa tambahan mengecil, supaya pusingan sentiasa berakhir. */
+const tambahMasa = () => Math.max(0.4, 2 - G.t / 60);
+const HUKUMAN = 8;
 export function boost() {
   if (G.mode !== 'play' || G.energy < 100 || G.boost > 0) return;
   G.boost = nosTime();
   G.energy = 0;
   papar.nosT = 0;
   catat('nitro');
+  if (G.tutor === 2) G.tutorN++;
+  getar(60);
   sound.nitro(G.boost);
   toast('NITRO!');
 }
@@ -100,9 +118,31 @@ export function die() {
   G.dead = 0;
   G.impact = G.v;
   G.spin = (Math.random() < 0.5 ? -1 : 1) * 7;
+  rosakkan();
+  getar([90, 40, 160]);
   burst(G.x, 1, -2, 60, '#ffb040', 20);
+  burst(G.x, 1, -2, 24, '#cfe6ff', 13); // kaca
   sound.crash();
   $('fade').animate([{ opacity: 0.75 }, { opacity: 0 }], 350);
+}
+/** Tutorial pusingan pertama: kemudi, nitro, kemudian near miss. Tiada trafik sehingga langkah ketiga. */
+function tutorStep() {
+  if (!G.tutor) return;
+  const masuk = (n: number) => atur(G, { tutor: n, tutorN: 0, tutorT: G.t });
+  if (G.tutor === 1) {
+    if (G.tutorN >= 2) masuk(2);
+  } else if (G.tutor === 2) {
+    if (G.boost <= 0) G.energy = 100;
+    if (G.tutorN) {
+      masuk(3);
+      G.row = -120;
+      G.path = G.prevPath = G.lane;
+    }
+  } else if (G.tutorN || G.t - G.tutorT > 12) {
+    masuk(0);
+    save.tutor = true;
+    store();
+  }
 }
 export function step(dt: number) {
   const play = G.mode === 'play';
@@ -112,6 +152,18 @@ export function step(dt: number) {
   }
   if (play) {
     G.t += dt;
+    if (G.jenis === 'masa') {
+      G.masa -= dt;
+      if (G.masa <= 0) {
+        atur(G, { masa: 0, habis: true, mode: 'dead', dead: 1, impact: G.v * 0.6, spin: 0 });
+        sound.power();
+      }
+    }
+    if (khas('pulih') && G.dist > G.shieldAt) {
+      G.shieldAt = G.dist + 2500;
+      if (!G.shield) toast('Shield ready');
+      G.shield = 1;
+    }
     const goal = cruise(G.t) * (G.boost > 0 ? 1.65 : 1);
     G.v += (goal - G.v) * Math.min(1, dt * (G.boost > 0 ? 3.5 : 1.6));
     for (const k of ['boost', 'magnet', 'safe', 'comboT', 'dbl', 'slow'] as const) {
@@ -119,7 +171,7 @@ export function step(dt: number) {
       G[k] = Math.max(0, G[k] - dt);
       if (k === 'boost' && was > 0 && !G.boost) G.safe = 1.1;
     }
-    if (G.boost <= 0) G.energy = Math.min(100, G.energy + dt * 1.6);
+    if (G.boost <= 0) G.energy = Math.min(100, G.energy + dt * (khas('cas') ? 4 : 1.6));
   }
   const go = G.v * dt,
     rel = (G.v - (play ? FLOW : Math.min(FLOW, G.v))) * dt;
@@ -132,7 +184,7 @@ export function step(dt: number) {
       G.kmQ -= 100;
     }
   }
-  if (play) G.score += go * (G.boost > 0 ? 3 : 1) * BONUS(save.up.bonus);
+  if (play) G.score += go * (G.boost > 0 ? 3 : 1) * BONUS(aras('bonus'));
   // kereta pemain
   const tx = laneX(G.lane),
     grip = CARS[papar.viewing].grip,
@@ -182,7 +234,7 @@ export function step(dt: number) {
       if (kena && c.f.soft) {
         if (!c.hit) {
           c.hit = true;
-          const kebal = G.boost > 0 || G.safe > 0;
+          const kebal = G.boost > 0 || G.safe > 0 || khas('tahan');
           if (!c.f.flat) fling(c);
           if (!kebal || !c.f.flat) sound.bump();
           if (!kebal) {
@@ -198,8 +250,11 @@ export function step(dt: number) {
           fling(c);
           G.smashN++;
           catat('smash');
-          G.score += 250;
-          toast('Smash!', '+250');
+          const mata = khas('padu') ? 500 : 250;
+          G.score += mata;
+          if (khas('api') && G.boost > 0) G.boost = Math.min(nosTime(), G.boost + 0.3);
+          toast('Smash!', '+' + mata);
+          getar(35);
           sound.smash();
           papar.shake = 0.35;
         } else if (G.shield) {
@@ -207,8 +262,17 @@ export function step(dt: number) {
           G.safe = 1.2;
           fling(c);
           toast('Shield broken');
+          getar(70);
           sound.smash();
           papar.shake = 0.5;
+        } else if (G.jenis === 'masa') {
+          fling(c);
+          rosakkan();
+          atur(G, { safe: 1.6, masa: Math.max(0.01, G.masa - HUKUMAN), v: G.v * 0.5, combo: 0, comboT: 0 });
+          papar.shake = 1;
+          getar([90, 40, 160]);
+          toast('Crash!', `-${HUKUMAN} s`);
+          sound.crash();
         } else {
           papar.shake = 1;
           fling(c);
@@ -229,7 +293,7 @@ export function step(dt: number) {
       }
       if (play && Math.abs(G.x - c.x) < 1.35 && Math.abs(c.z) < 2.5) {
         c.on = false;
-        const nilai = G.dbl > 0 ? 2 : 1;
+        const nilai = (G.dbl > 0 ? 2 : 1) * (khas('syiling') && ++G.coinN % 4 === 0 ? 2 : 1);
         G.coins += nilai;
         catat('coin', nilai);
         G.score += 10;
@@ -244,7 +308,7 @@ export function step(dt: number) {
       if (play && Math.abs(G.x - g.x) < 1.6 && Math.abs(g.z) < 2.6) {
         g.on = false;
         g.g.visible = false;
-        if (g.kind === 'magnet') G.magnet = G.magnetMax = MAGNET(save.up.magnet);
+        if (g.kind === 'magnet') G.magnet = G.magnetMax = MAGNET(aras('magnet')) * (khas('magnet') ? 1.5 : 1);
         else if (g.kind === 'shield') G.shield = 1;
         else if (g.kind === 'dbl') G.dbl = 10;
         else G.slow = 3.6;
@@ -270,13 +334,14 @@ export function step(dt: number) {
   bosStep(dt, play);
   if (play) {
     let guard = 0;
-    const lapang = () => G.wait <= 0 && P.st === 'off' && (B.st === 'off' || B.st === 'mati');
+    const lapang = () => (G.tutor === 0 || G.tutor === 3) && G.wait <= 0 && P.st === 'off' && (B.st === 'off' || B.st === 'mati');
     while (lapang() && G.row > -250 && guard++ < 12) {
       if (G.dist > G.workAt && G.row < -200) spawnWorks();
       else spawnRow();
     }
   }
   const kerja = pool.find((c) => c.on && c.still && c.f.kind === 'pagar' && !c.fly);
+  if (play) tutorStep();
   if (play && kerja && kerja.z > -120 && !G.warned) {
     G.warned = true;
     toast('Roadworks!');

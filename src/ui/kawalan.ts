@@ -1,20 +1,18 @@
 // Butang, leretan dan papan kekunci.
 import { sound } from '../bunyi.ts';
-import { pause, revive, start, toMenu } from '../jalan/aliran.ts';
+import { bayar, pause, revive, start, toMenu } from '../jalan/aliran.ts';
 import { boost, move } from '../jalan/peraturan.ts';
-import { G, papar } from '../teras/keadaan.ts';
+import { G } from '../teras/keadaan.ts';
 import { save, store } from '../teras/simpanan.ts';
 import { $, dekat } from '../teras/util.ts';
 import { browse, garage } from './garaj.ts';
 
-$('play').onclick = $('again').onclick = start;
+$('play').onclick = () => start();
+$('again').onclick = () => start(G.jenis);
 $('home').onclick = toMenu;
 $('revive').onclick = revive;
 $('quit').onclick = () => {
-  if (save.cars.includes(papar.viewing)) {
-    save.coins += G.coins - G.banked;
-    G.banked = G.coins;
-  }
+  bayar();
   store();
   toMenu();
 };

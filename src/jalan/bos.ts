@@ -3,11 +3,13 @@ import * as THREE from 'three';
 import { sound } from '../bunyi.ts';
 import { trail } from './barang.ts';
 import { BLOCK, letak, fling, pool } from './trafik.ts';
+import { loriBos } from '../kereta/berat.ts';
 import { blobGeo, blobMat, carMat } from '../paparan/bahan.ts';
 import { brush } from '../paparan/bentuk.ts';
 import { lampMat } from '../paparan/dunia.ts';
 import { burst } from '../paparan/kesan.ts';
 import { scene } from '../paparan/pemapar.ts';
+import { acak } from '../teras/acak.ts';
 import { B, FLOW, G, P, papar } from '../teras/keadaan.ts';
 import { catat } from '../teras/simpanan.ts';
 import { $, clamp, laneX, pick } from '../teras/util.ts';
@@ -29,31 +31,13 @@ export const bos = new THREE.Group();
         b.put(r, '#2a2430');
       }
     };
-  b.box(3, 0.4, 10.4, 0, 0.95, 0, '#2a2733');
-  b.box(3.1, 2.7, 2.7, 0, 2.5, -3.7, '#7a1420');
-  b.box(2.7, 1, 0.1, 0, 3.1, -5.08, '#10131a');
-  b.box(2.5, 0.7, 1.6, 0, 4.15, -3.5, '#5c0e18'); // kepala lori
-  for (const s of [-1, 1]) {
-    b.box(0.16, 1.2, 7, s * 1.5, 1.8, 1.45, '#7a1420');
-    for (let i = 0; i < 5; i++) b.box(0.2, 1.7, 0.2, s * 1.5, 2.1, -1.8 + i * 1.6, '#3a3542');
-    const p = new THREE.CylinderGeometry(0.17, 0.17, 3.4, 8);
-    p.translate(s * 1.35, 3.8, -2.15);
-    b.put(p, '#b9bdc8');
-    for (const z of [-3.6, 1.7, 3.2, 4.6]) {
-      const g = new THREE.CylinderGeometry(0.68, 0.68, 0.5, 12);
-      g.rotateZ(Math.PI / 2);
-      g.translate(s * 1.35, 0.68, z);
-      b.put(g, '#15141b');
-    }
-    l.box(0.55, 0.3, 0.08, s * 1.1, 1.75, 5.3, '#ff2036');
-  }
-  for (let i = 0; i < 8; i++) b.box(0.4, 0.62, 0.14, -1.4 + i * 0.4, 1.15, 5.24, i % 2 ? '#15141b' : '#ffc21a');
-  b.box(3, 0.16, 7, 0, 1.25, 1.5, '#4a4552');
+  b.siap(loriBos());
+  for (const s of [-1, 1]) l.box(0.5, 0.26, 0.08, s * 1.28, 1.72, 5.24, '#ff2036');
   for (let i = 0; i < 5; i++)
     for (const x of [-0.8, 0.35])
       tong(x + (i % 2) * 0.3, 1.95, -1.2 + i * 1.25, (i + (x > 0 ? 1 : 0)) % 2 ? '#ff7a1a' : '#2f8f6a');
   for (let i = 0; i < 3; i++) tong(-0.1, 3.1, -0.4 + i * 1.5, '#ff7a1a');
-  for (const x of [-0.55, 0.55]) l.box(0.6, 0.28, 0.08, x, 4.6, -2.65, '#ffb21a');
+  for (const x of [-0.55, 0.55]) l.box(0.6, 0.24, 0.12, x, 4.6, -2.36, '#ffb21a');
   bos.add(new THREE.Mesh(b.done(), carMat), new THREE.Mesh(l.done(), lampMat));
   const t = new THREE.Mesh(blobGeo, blobMat);
   t.position.y = 0.03;
@@ -104,19 +88,23 @@ function bosTewas() {
 /** Lontar satu gelombang tong. Lorong G.path dibiarkan kosong dan sentiasa bersebelahan dengan yang sebelumnya. */
 function bosLontar() {
   G.prevPath = G.path;
-  G.path = clamp(G.path + pick([-1, 0, 1]), 0, 3);
-  const lain = [0, 1, 2, 3].filter((l) => l !== G.path).sort(() => Math.random() - 0.5);
+  G.path = clamp(G.path + pick([-1, 0, 1], acak), 0, 3);
+  const lain = [0, 1, 2, 3]
+    .filter((l) => l !== G.path)
+    .map((l) => [l, acak()])
+    .sort((a, b) => a[1] - b[1])
+    .map((q) => q[0]);
   if (G.path !== G.prevPath) lain.sort((a, b) => Number(b === G.prevPath) - Number(a === G.prevPath));
-  const n = 1 + (Math.random() < 0.65 ? 1 : 0) + (B.n > 0 && Math.random() < 0.3 ? 1 : 0);
+  const n = 1 + (acak() < 0.65 ? 1 : 0) + (B.n > 0 && acak() < 0.3 ? 1 : 0);
   for (const l of lain.slice(0, n))
     letak(BLOCK.tong, l, B.x, B.z + bosLen / 2, { still: true, y: 2.6, bw: 2, bl: 1.6, toss: { t: 0, x0: B.x } });
   B.lane = lain[0];
-  if (Math.random() < 0.5) trail(laneX(G.path), laneX(G.path), B.z + bosLen / 2 - 6, 11);
+  if (acak() < 0.5) trail(laneX(G.path), laneX(G.path), B.z + bosLen / 2 - 6, 11);
   sound.bump();
 }
 export function bosStep(dt: number, play: boolean) {
   if (B.st === 'off') {
-    if (play && G.dist > G.bossAt && G.wait <= 0 && P.st === 'off') {
+    if (play && G.jenis !== 'masa' && G.dist > G.bossAt && G.wait <= 0 && P.st === 'off') {
       B.st = 'call';
       B.t = 0;
       toast('Road boss ahead!');

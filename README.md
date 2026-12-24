@@ -40,18 +40,25 @@ Ini memerlukan **Settings > Pages > Source: GitHub Actions**.
 
 ## Papan skor
 
-Papan skor menggunakan [Supabase](https://supabase.com). Jadual dan fungsinya ada dalam `supabase/papan-skor.sql`, dan alamatnya dalam `src/teras/config.ts`. Kosongkan `url` di situ untuk mematikan papan skor.
+Papan skor menggunakan [Supabase](https://supabase.com). SQL ada dalam `supabase/` (`papan-skor.sql`, kemudian `02-rekod-disemak.sql`), dan alamatnya dalam `src/teras/config.ts`. Kosongkan `url` di situ untuk mematikan papan skor.
 
 - Pemain tidak perlu log masuk. Setiap pelayar menyimpan satu kunci rawak, dan hanya kunci itu boleh mengubah rekodnya.
-- Jadual `speed_skor` tidak boleh dibaca atau ditulis terus. Game hanya boleh memanggil `speed_hantar` dan `speed_teratas`.
-- Skor dikira dalam pelayar, jadi pemain yang mahir masih boleh menghantar skor palsu. Padam rekod sebegitu dalam **Table Editor > speed_skor**.
+- Jadual `speed_*` tidak boleh dibaca atau ditulis terus. Game hanya boleh memanggil fungsi yang dibenarkan.
+- Game meminta tiket bertanda tangan sebelum pusingan bermula. Pelayan menolak skor jika masa main melebihi masa sebenar, atau jika skor mustahil bagi masa dan jarak itu. Pusingan yang dimulakan tanpa internet tidak masuk papan skor.
+- Setiap pemain boleh menghantar satu rekod setiap 3 saat. Perkataan yang dilarang dalam nickname ada dalam jadual `speed_larangan`.
+- Skor masih dikira dalam pelayar, jadi pemain yang mahir dan sabar masih boleh menipu dalam had itu. Padam rekod sebegitu dalam **Table Editor > speed_skor**.
+- Jika had kelajuan atau markah dalam game dinaikkan, semak semula had dalam `speed_rekod`.
+
+Cabaran harian bertukar pada tengah malam waktu Malaysia. Kereta dan biji rawaknya dikira daripada tarikh (`src/teras/cabaran.ts`).
+
+Laman ini juga mempunyai Content Security Policy dalam `laman/index.html`: hanya skrip sendiri dibenarkan, dan hanya Supabase boleh dihubungi.
 
 ## Struktur
 
 - `src/main.ts`: titik mula dan gelung bingkai
 - `src/teras/`: keadaan, simpanan, misi, ganjaran harian, jenis data dan tetapan papan skor
 - `src/jalan/`: peraturan, trafik, polis, bos, syiling dan aliran pusingan
-- `src/kereta/`: senarai kereta (`senarai.ts`) dan modelnya. `rangka.ts` ialah garisan badan, `rupa.ts` butiran setiap kereta, `bahagian.ts` alat ganti yang dikongsi (sayap, lampu, pintu), `poligon.ts` kit yang menukar semuanya menjadi segi. `awam.ts` membina trafik dan polis, `hyper.ts` membina Pulse
+- `src/kereta/`: senarai kereta (`senarai.ts`) dan modelnya. `rangka.ts` ialah garisan badan, `rupa.ts` butiran setiap kereta, `bahagian.ts` alat ganti yang dikongsi (sayap, lampu, pintu), `poligon.ts` kit yang menukar semuanya menjadi segi. `awam.ts` membina trafik dan polis, `berat.ts` membina lori, bas dan bos, `rosak.ts` mengemikkan kereta selepas langgar, `hyper.ts` membina Pulse
 - `src/paparan/`: pemapar Three.js, kawasan, kesan dan lukisan setiap bingkai. `neon.ts` hanya berjalan pada grafik High; `ramai.ts` mengumpulkan salinan bentuk yang sama supaya telefon kurang bekerja
 - `src/ui/`: garaj, HUD, panel, tetapan, kawalan dan papan skor
 - `src/bunyi.ts`: bunyi dan muzik yang disintesis

@@ -87,7 +87,7 @@ export function draw(dt: number) {
   }
   shade.position.x = G.x;
   shade.rotation.y = rig.rotation.y;
-  shieldBall.visible = !!G.shield && !dead;
+  shieldBall.visible = !!G.shield && !dead && !menu;
   if (G.safe > 0 && !G.boost) kereta().car.visible = Math.floor(papar.clock * 14) % 2 === 0;
   else kereta().car.visible = true;
   nitroFx(dt);
